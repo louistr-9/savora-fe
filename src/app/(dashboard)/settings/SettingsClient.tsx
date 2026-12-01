@@ -47,6 +47,24 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
     setAvatarError(false);
   }, [formData.avatarUrl]);
 
+  // Đồng bộ lại state khi dữ liệu từ server được làm mới (sau router.refresh hoặc chuyển trang)
+  useEffect(() => {
+    setFormData({
+      fullName: initialData.fullName,
+      avatarUrl: initialData.avatarUrl,
+      telegramChatId: initialData.telegramChatId || '',
+      discordUserId: initialData.discordUserId || '',
+      geminiApiKey: initialData.geminiApiKey ? '***************************************' : '',
+      aiPersona: initialData.aiPersona || 'professional',
+      monthlyBudget: initialData.monthlyBudget
+        ? new Intl.NumberFormat('vi-VN').format(Number(initialData.monthlyBudget))
+        : '0',
+      initialBalance: initialData.initialBalance
+        ? new Intl.NumberFormat('vi-VN').format(Number(initialData.initialBalance))
+        : '0',
+    });
+  }, [initialData]);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -64,7 +82,15 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
       data.append('monthlyBudget', formData.monthlyBudget.replace(/\D/g, ''));
       data.append('initialBalance', formData.initialBalance.replace(/\D/g, ''));
 
-      await updateProfile(data);
+      const saved = await updateProfile(data);
+      if (saved) {
+        setFormData((prev) => ({
+          ...prev,
+          telegramChatId: saved.telegramChatId || '',
+          discordUserId: saved.discordUserId || '',
+          geminiApiKey: saved.hasGeminiApiKey ? '***************************************' : '',
+        }));
+      }
       setSuccessMsg('Đã lưu thay đổi thành công!');
       
       // Force Next.js to re-fetch server components so dashboard reflects new budget

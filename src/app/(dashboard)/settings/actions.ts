@@ -1,4 +1,4 @@
-﻿'use server';
+'use server';
 
 import { revalidatePath } from 'next/cache';
 import { fetchAPI } from '@/lib/api';
@@ -35,11 +35,13 @@ export async function updateProfile(formData: FormData) {
     payload.initialBalance = Number(initialBalance);
   }
 
+  let updatedUser: any = null;
   try {
-    await fetchAPI('/auth/profile', {
+    const res = await fetchAPI('/auth/profile', {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
+    updatedUser = res?.data || res;
   } catch (error: any) {
     console.error('Lỗi khi cập nhật profile qua API:', error.message);
     throw new Error('Không thể cập nhật hồ sơ: ' + error.message);
@@ -51,5 +53,12 @@ export async function updateProfile(formData: FormData) {
   revalidatePath('/dashboard', 'page');
   revalidatePath('/finance', 'page');
   revalidatePath('/', 'layout');
+
+  return {
+    success: true,
+    telegramChatId: updatedUser?.telegram_chat_id ?? payload.telegramChatId ?? '',
+    discordUserId: updatedUser?.discord_user_id ?? payload.discordUserId ?? '',
+    hasGeminiApiKey: Boolean(updatedUser?.gemini_api_key),
+  };
 }
 
