@@ -106,8 +106,7 @@ export async function addTransactionsBatch(transactions: Array<{ title: string, 
   const user = await getCachedUser();
   if (!user) return { error: 'Bạn cần đăng nhập để thực hiện giao dịch' };
 
-  // Thay vì Batch API phức tạp, gọi loop POST (vì dữ liệu ít)
-  for (const t of transactions) {
+  const normalized = transactions.map((t) => {
     let category = t.category;
     let title = t.title?.trim();
 
@@ -118,13 +117,35 @@ export async function addTransactionsBatch(transactions: Array<{ title: string, 
       title = category;
     }
 
-    try {
-      await fetchAPI('/transactions', {
-        method: 'POST',
-        body: JSON.stringify({ user_id: user.id, description: title, amount: t.amount, category, type: t.type, date: new Date(t.date).toISOString() }),
-      });
-    } catch (e) { }
+    const safeIso = /^\d{4}-\d{2}-\d{2}$/.test(t.date)
+      ? new Date(`${t.date}T12:00:00+07:00`).toISOString()
+      : new Date(t.date).toISOString();
+
+    return {
+      description: title,
+      amount: t.amount,
+      category,
+      type: t.type,
+      date: safeIso,
+    };
+  });
+
+  try {
+    await fetchAPI('/transactions/batch', {
+      method: 'POST',
+      body: JSON.stringify({ transactions: normalized }),
+    });
+  } catch {
+    for (const item of normalized) {
+      try {
+        await fetchAPI('/transactions', {
+          method: 'POST',
+          body: JSON.stringify({ user_id: user.id, ...item }),
+        });
+      } catch {}
+    }
   }
+
   revalidatePath('/finance');
   return { success: true };
 }

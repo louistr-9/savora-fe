@@ -1,13 +1,85 @@
-﻿'use server';
+'use server';
 
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenAI, Type } from '@google/genai';
 import { revalidatePath } from 'next/cache';
 import { fetchAPI } from '@/lib/api';
+import { getCachedProfile } from '@/lib/auth';
 
-// Removed global genAI, fetching from profile instead
+function getVNDate(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date);
+}
 
-function getVNDate() {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+function toSafeVNDateISO(dateStr?: string): string {
+  const fallback = getVNDate();
+  const clean = (dateStr || fallback).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+    return new Date(`${clean}T12:00:00+07:00`).toISOString();
+  }
+  const parsed = new Date(clean);
+  return Number.isNaN(parsed.getTime())
+    ? new Date(`${fallback}T12:00:00+07:00`).toISOString()
+    : parsed.toISOString();
+}
+
+function normalizeDateString(rawDate: string | undefined, todayVN: string): string {
+  if (!rawDate) return todayVN;
+  const trimmed = rawDate.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+
+  const [currentYear, currentMonth] = todayVN.split('-').map(Number);
+
+  // Hỗ trợ DD/MM/YYYY hoặc DD-MM-YYYY
+  const dmyMatch = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (dmyMatch) {
+    const day = String(Number(dmyMatch[1])).padStart(2, '0');
+    const month = String(Number(dmyMatch[2])).padStart(2, '0');
+    const yearRaw = Number(dmyMatch[3]);
+    const year = yearRaw < 100 ? 2000 + yearRaw : yearRaw;
+    return `${year}-${month}-${day}`;
+  }
+
+  // Hỗ trợ DD/MM hoặc DD-MM
+  const dmMatch = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+  if (dmMatch) {
+    const day = String(Number(dmMatch[1])).padStart(2, '0');
+    const month = String(Number(dmMatch[2])).padStart(2, '0');
+    return `${currentYear}-${month}-${day}`;
+  }
+
+  // Fallback
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    return getVNDate(parsed);
+  }
+  return `${currentYear}-${String(currentMonth).padStart(2, '0')}-${todayVN.split('-')[2]}`;
+}
+
+function buildVNCalendarReference(): { todayStr: string; calendarText: string } {
+  const now = new Date();
+  const todayStr = getVNDate(now);
+  const [year, month, day] = todayStr.split('-').map(Number);
+  const dayNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+  const lines: string[] = [];
+  for (let offset = 0; offset <= 7; offset++) {
+    const d = new Date(Date.UTC(year, month - 1, day - offset, 5, 0, 0)); // 12:00 UTC+7
+    const dStr = getVNDate(d);
+    const weekday = dayNames[d.getUTCDay()];
+    const label =
+      offset === 0
+        ? 'Hôm nay'
+        : offset === 1
+          ? 'Hôm qua'
+          : offset === 2
+            ? 'Hôm kia'
+            : `${offset} ngày trước`;
+    lines.push(`- ${label} (${weekday}): ${dStr}`);
+  }
+
+  return {
+    todayStr,
+    calendarText: `Năm hiện tại: ${year}, Tháng hiện tại: ${month}\n` + lines.join('\n'),
+  };
 }
 
 export interface TransactionItem {
@@ -18,192 +90,317 @@ export interface TransactionItem {
   date: string;
 }
 
-export type AIParseResult = 
-  | { type: 'transaction', data: TransactionItem, message: string }
-  | { type: 'batch_transaction', data: TransactionItem[], message: string }
-  | { type: 'debt', data: { title: string; amount: number; debtType: 'lent' | 'borrowed'; contact_name: string; date: string }, message: string }
-  | { type: 'chat', message: string }
-  | { type: 'unknown', message: string };
+export type AIParseResult =
+  | { type: 'transaction'; data: TransactionItem; message: string }
+  | { type: 'batch_transaction'; data: TransactionItem[]; message: string }
+  | {
+      type: 'debt';
+      data: {
+        title: string;
+        amount: number;
+        debtType: 'lent' | 'borrowed';
+        contact_name: string;
+        date: string;
+      };
+      message: string;
+    }
+  | { type: 'chat'; message: string }
+  | { type: 'unknown'; message: string };
 
 export interface ChatTurn {
   role: 'user' | 'assistant';
   content: string;
 }
 
+const PARSE_RESPONSE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    intent: {
+      type: Type.STRING,
+      enum: ['transaction', 'batch_transaction', 'debt', 'chat', 'unknown'],
+      description: 'Phân loại ý định của tin nhắn',
+    },
+    message: {
+      type: Type.STRING,
+      description: 'Câu trả lời tiếng Việt tự nhiên, thân thiện cho người dùng',
+    },
+    transactions: {
+      type: Type.ARRAY,
+      description:
+        'Danh sách các khoản thu/chi/tiết kiệm trích xuất được (1 phần tử nếu đơn lẻ, nhiều phần tử nếu nhập theo list)',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          title: {
+            type: Type.STRING,
+            description: 'Mô tả ngắn gọn nội dung khoản thu/chi (không kèm ngày tháng dư thừa)',
+          },
+          amount: {
+            type: Type.NUMBER,
+            description: 'Số tiền VNĐ dương (VD: 35k -> 35000, 1tr5 -> 1500000, 2 củ -> 2000000)',
+          },
+          category: {
+            type: Type.STRING,
+            description: 'Danh mục chuẩn trong hệ thống',
+          },
+          transactionType: {
+            type: Type.STRING,
+            enum: ['expense', 'income', 'saving'],
+          },
+          date: {
+            type: Type.STRING,
+            description: 'Ngày của khoản giao dịch theo định dạng YYYY-MM-DD',
+          },
+        },
+        required: ['title', 'amount', 'category', 'transactionType', 'date'],
+      },
+    },
+    debt: {
+      type: Type.OBJECT,
+      description: 'Thông tin vay/cho vay nếu intent là debt',
+      properties: {
+        title: { type: Type.STRING },
+        amount: { type: Type.NUMBER },
+        debtType: { type: Type.STRING, enum: ['lent', 'borrowed'] },
+        contact_name: { type: Type.STRING },
+        date: { type: Type.STRING, description: 'YYYY-MM-DD' },
+      },
+    },
+  },
+  required: ['intent', 'message'],
+};
+
 async function getUserFinancialContext(): Promise<string> {
   try {
-    const res = await fetchAPI('/transactions?limit=1000');
-    const txs = res.data || [];
-    if (!txs || txs.length === 0) return '(Chưa có giao dịch nào)';
-
     const today = getVNDate();
     const [year, month] = today.split('-').map(Number);
-    const startDate = new Date(year, month - 1, 1).getTime();
-    const endDate = new Date(year, month, 0, 23, 59, 59, 999).getTime();
 
-    const monthTxs = txs.filter((t: any) => {
-      const d = new Date(t.date).getTime();
-      return d >= startDate && d <= endDate;
-    });
+    const summary = await fetchAPI('/transactions/summary').catch(() => null);
+    if (summary && typeof summary.monthlyIncome === 'number') {
+      return `Tháng ${month}/${year} — Thu: ${(summary.monthlyIncome / 1_000_000).toFixed(2)}tr | Chi: ${(summary.monthlySpent / 1_000_000).toFixed(2)}tr | Tiết kiệm tháng này: ${(summary.thisMonthSaving / 1_000_000).toFixed(2)}tr.`;
+    }
 
-    if (monthTxs.length === 0) return '(Chưa có giao dịch nào tháng này)';
-
-    const income = monthTxs.filter((t: any) => t.type === 'income').reduce((s: number, t: any) => s + t.amount, 0);
-    const expense = monthTxs.filter((t: any) => t.type === 'expense').reduce((s: number, t: any) => s + t.amount, 0);
-    const saving = monthTxs.filter((t: any) => t.type === 'saving').reduce((s: number, t: any) => s + t.amount, 0);
-
-    const catMap = new Map<string, number>();
-    monthTxs.filter((t: any) => t.type === 'expense').forEach((t: any) => {
-      catMap.set(t.category, (catMap.get(t.category) ?? 0) + t.amount);
-    });
-    const topCats = [...catMap.entries()]
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3)
-      .map(([cat, amt]) => `${cat}: ${(amt / 1000).toFixed(0)}k`)
-      .join(', ');
-
-    return `Tháng ${month}/${year} — Thu: ${(income / 1_000_000).toFixed(1)}tr | Chi: ${(expense / 1_000_000).toFixed(1)}tr | Tiết kiệm: ${(saving / 1_000_000).toFixed(1)}tr. Top chi tiêu: ${topCats || 'chưa có'}.`;
-  } catch(e) {
+    return '(Chưa có dữ liệu tóm tắt tháng này)';
+  } catch {
     return '(Không có dữ liệu tài chính)';
   }
 }
 
 export async function parseNaturalLanguage(
   input: string,
-  chatHistory: ChatTurn[] = []
+  chatHistory: ChatTurn[] = [],
 ): Promise<AIParseResult> {
   const [financialContext, profileRes] = await Promise.all([
     getUserFinancialContext(),
-    fetchAPI('/users/me').catch(() => ({ data: {} }))
+    getCachedProfile().catch(() => null),
   ]);
 
-  const apiKey = profileRes.gemini_api_key || profileRes.data?.gemini_api_key || "";
+  const apiKey =
+    profileRes?.gemini_api_key ||
+    profileRes?.data?.gemini_api_key ||
+    process.env.GEMINI_API_KEY ||
+    '';
+
   if (!apiKey) {
-    return { type: 'unknown', message: "Vui lòng cấu hình Gemini API Key trong phần Cài đặt trước khi sử dụng tính năng này nhé! 🔑" };
+    return {
+      type: 'unknown',
+      message:
+        'Vui lòng cấu hình Gemini API Key trong phần Cài đặt trước khi sử dụng tính năng này nhé! 🔑',
+    };
   }
-  
-  const genAI = new GoogleGenerativeAI(apiKey);
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+
+  const ai = new GoogleGenAI({ apiKey });
+  const { todayStr, calendarText } = buildVNCalendarReference();
 
   const recentHistory = chatHistory.slice(-6);
-  const historyStr = recentHistory.length > 0
-    ? '\n\nLỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n' + recentHistory.map(t => `[${t.role === 'user' ? 'User' : 'Bot'}]: ${t.content}`).join('\n')
-    : '';
+  const historyStr =
+    recentHistory.length > 0
+      ? '\n\nLỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n' +
+        recentHistory.map((t) => `[${t.role === 'user' ? 'User' : 'Bot'}]: ${t.content}`).join('\n')
+      : '';
 
-  const prompt = `Bạn là "Robot Savora" – trợ lý AI thân thiện, vui tính trong ứng dụng quản lý tài chính & kế hoạch Savora.
+  const prompt = `Bạn là "Robot Savora" – trợ lý AI quản lý tài chính thông minh, thân thiện trong ứng dụng Savora.
 
-PHONG CÁCH TRẢ LỜI:
-- Nói tiếng Việt tự nhiên, thân thiện, hơi dí dỏm nhưng chuyên nghiệp.
-- Dùng emoji phù hợp (1-2 emoji mỗi câu trả lời).
-- Câu ngắn gọn, dễ hiểu. Câu chat thì tối đa 3-4 câu.
-- Luôn nhớ lịch sử hội thoại để trả lời mạch lạc, không lặp lại thông tin đã nói.
+BẢNG THAM CHIẾU LỊCH VIỆT NAM HIỆN TẠI:
+${calendarText}
 
-DỮ LIỆU TÀI CHÍNH THỰC CỦA NGƯỜI DÙNG (dùng để tư vấn cá nhân hóa):
-${financialContext}
+DỮ LIỆU TÀI CHÍNH THỰC CỦA NGƯỜI DÙNG:
+${financialContext}${historyStr}
 
+NHIỆM VỤ CHÍNH:
+Phân tích tin nhắn người dùng thành một trong các intent:
+1. "batch_transaction": Khi người dùng nhập danh sách từ 2 khoản thu/chi/tiết kiệm trở lên (có thể viết trên nhiều dòng, gạch đầu dòng, phẩy, chấm phẩy, copy từ ghi chú/Excel, hoặc gom nhóm theo từng mốc ngày).
+2. "transaction": Khi chỉ có đúng 1 khoản thu/chi/tiết kiệm đơn lẻ.
+3. "debt": Khi là 1 khoản cho vay / cho mượn ("lent") hoặc đi vay / mượn nợ ("borrowed").
+4. "chat": Khi người dùng hỏi thăm tình hình tài chính, xin lời khuyên, tâm sự hoặc trò chuyện.
+5. "unknown": Khi nội dung vô nghĩa không thể hiểu.
 
-CÁCH PHÂN TÍCH:
-Người dùng có thể nhập 3 loại yêu cầu:
+QUY TẮC TÁCH DANH SÁCH & NGÀY THÁNG (CỰC KỲ QUAN TRỌNG):
+- Luôn xuất trường "date" chuẩn định dạng "YYYY-MM-DD" cho TỪNG khoản giao dịch.
+- Hỗ trợ mọi cách ghi ngày tiếng Việt:
+  + Nhóm theo tiêu đề ngày (Date Header): Ví dụ:
+    "01/12: sáng phở 40k, nhận lương 15tr
+     02/12:
+     - Đổ xăng 70k
+     - Siêu thị 350k"
+    → Mọi khoản nằm sau/dưới một mốc ngày sẽ kế thừa mốc ngày đó cho đến khi gặp mốc ngày mới!
+  + Ngày gắn riêng trên từng khoản: "1/12 ăn sáng 35k, 3/12 tiền điện 450k, hôm qua mua áo 250k, ngày 28/11 thưởng 2tr".
+  + Nếu chỉ ghi ngày "ngày 5", "mùng 5": dùng tháng & năm hiện tại.
+  + Nếu chỉ ghi "DD/MM" hoặc "DD-MM" (VD: "25/11", "01/12"): dùng năm phù hợp nhất theo bảng lịch hiện tại (mặc định năm hiện tại).
+  + Các từ tương đối ("hôm nay", "hôm qua", "hôm kia", "thứ 2", "chủ nhật"...): đối chiếu chính xác từ BẢNG THAM CHIẾU LỊCH ở trên.
+  + Nếu một khoản KHÔNG có ngày riêng và cũng KHÔNG nằm dưới tiêu đề ngày nào → dùng ngày hôm nay (${todayStr}).
+- Quy đổi đơn vị tiền tệ chuẩn xác sang số nguyên VNĐ dương:
+  + k / nghìn / ngàn = x1.000 (VD: 35k = 35000, 120 ngàn = 120000)
+  + tr / triệu / củ / chai / m = x1.000.000 (VD: 1.5tr = 1500000, 1tr5 = 1500000, 3tr250 = 3250000, 2 củ = 2000000)
+  + cành / lít: 1 cành = 1000 (VD: 50 cành = 50000), 1 lít = 100000 (VD: 2 lít = 200000)
+- Phân loại đúng "transactionType" ngay cả khi danh sách trộn lẫn cả Thu + Chi + Tiết kiệm:
+  + "income": lương, thưởng, freelance, bán đồ, được cho/tặng, lãi, cổ tức, hoàn tiền, hoặc có dấu "+" đứng trước số tiền (VD: "+15tr lương").
+  + "saving": gửi tiết kiệm, bỏ heo, tích lũy, nạp quỹ dự phòng, đầu tư.
+  + "expense": ăn uống, mua sắm, hóa đơn, xăng xe, tiền nhà, giải trí... hoặc dấu "-" trước số tiền.
+- "title": Viết gọn gàng, sạch đẹp, viết hoa chữ cái đầu (VD: "Ăn sáng phở", "Lương tháng 12", "Đổ xăng"), KHÔNG lặp lại chuỗi ngày tháng trong title.
 
-1. **Nhiều giao dịch** (VD: "Sáng cà phê 25k, trưa cơm 45k")
-2. **Giao dịch đơn lẻ** (VD: "Ăn sáng 30k", "Nhận lương 10 triệu")
-3. **Câu hỏi / Trò chuyện / Tư vấn** — Bao gồm:
-   - Hỏi về tình hình tài chính ("Tháng này tôi chi nhiều chưa?", "Tôi đang tiết kiệm được nhiều không?")
-   - Xin lời khuyên ("Tôi nên cắt giảm chỗ nào?", "Mẹo tiết kiệm")
-   - Tâm sự, cãi nhau, stress ("Tôi vừa cãi nhau với bạn gái vì tiền", "Tôi đang stress quá")
-   - Câu chào hỏi, nói chuyện bình thường
-   → Dùng type "chat", trả lời dựa trên lịch sử hội thoại + dữ liệu tài chính thực nếu liên quan.
+DANH MỤC HỆ THỐNG BẮT BUỘC CHỌN ĐÚNG:
+- Nếu transactionType = "expense": 'Ăn uống' | 'Di chuyển' | 'Nhà cửa & Hóa đơn' | 'Mua sắm' | 'Sức khỏe' | 'Giải trí & Quan hệ' | 'Học tập & Phát triển' | 'Chi tiêu khác'
+- Nếu transactionType = "income": 'Lương & Thưởng' | 'Làm thêm (Freelance)' | 'Quà tặng & Thu nhập khác' | 'Lãi & Cổ tức'
+- Nếu transactionType = "saving": 'Quỹ dự phòng' | 'Tích lũy dài hạn' | 'Đầu tư' | 'Bỏ heo/Tiết kiệm tự do'
 
-QUY TẮC:
-- Khi user hỏi về tình hình chi tiêu → dùng dữ liệu tài chính thực ở trên để trả lời cụ thể.
-- Nếu user tâm sự/stress về tiền → đồng cảm trước, sau đó có thể gợi ý nhẹ nhàng dựa trên data thực.
-- Khi nhập số giao dịch: 25k → 25000, 1.5tr → 1500000.
-- Nếu chứa ≥2 giao dịch riêng biệt → "batch_transaction".
-- Nếu người dùng KHÔNG NHẮC ĐẾN NGÀY THÁNG CỦA GIAO DỊCH, BẮT BUỘC sử dụng ngày hôm nay là: ${getVNDate().substring(0, 10)}.
-
-DANH MỤC TÀI CHÍNH:
-- Chi tiêu (expense): 'Ăn uống', 'Di chuyển', 'Nhà cửa & Hóa đơn', 'Mua sắm', 'Sức khỏe', 'Giải trí & Quan hệ', 'Học tập & Phát triển', 'Chi tiêu khác'
-- Thu nhập (income): 'Lương & Thưởng', 'Làm thêm (Freelance)', 'Quà tặng & Thu nhập khác', 'Lãi & Cổ tức'
-- Tiết kiệm (saving): 'Quỹ dự phòng', 'Tích lũy dài hạn', 'Đầu tư', 'Bỏ heo/Tiết kiệm tự do'
-
-ĐẶC BIỆT VỚI NỢ/CHO VAY:
-Nếu người dùng ghi "cho vay", "cho mượn", "đi vay", "mượn tiền": Trả về JSON loại "debt".
-- "debtType": "lent" (nếu là cho vay/cho mượn) hoặc "borrowed" (nếu là đi vay/mượn).
-- "contact_name": Tên người vay/mượn (nếu có, không có thì ghi "Người quen").
-
-ĐỊNH DẠNG TRẢ VỀ (CHỈ JSON THUẦN, KHÔNG backticks):
-
-Nếu là NỢ/CHO VAY:
-{"type":"debt","message":"...","data":{"title":"...","amount":number,"debtType":"lent"|"borrowed","contact_name":"...","date":"YYYY-MM-DD"}}
-
-Nếu là NHIỀU giao dịch:
-{"type":"batch_transaction","message":"...","data":[{"title":"...","amount":number,"category":"...","transactionType":"expense"|"income"|"saving","date":"YYYY-MM-DD"}]}
-
-Nếu là 1 giao dịch:
-{"type":"transaction","message":"...","data":{"title":"...","amount":number,"category":"...","transactionType":"expense"|"income"|"saving","date":"YYYY-MM-DD"}}
-
-Nếu là câu hỏi / trò chuyện / tư vấn / tâm sự:
-{"type":"chat","message":"Câu trả lời mạch lạc, cá nhân hóa dựa trên dữ liệu thực + lịch sử hội thoại"}
-
-Nếu không hiểu:
-{"type":"unknown","message":"Xin lỗi, mình chưa hiểu ý bạn lắm 😅"}
-
-Câu nói hiện tại của người dùng: "${input}"`;
+TIN NHẮN CỦA NGƯỜI DÙNG:
+"""
+${input}
+"""`;
 
   try {
-    const response = await model.generateContent(prompt);
-    const text = response.response.text().trim();
-    
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error("Không tìm thấy JSON");
-    
-    return JSON.parse(jsonMatch[0]);
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: PARSE_RESPONSE_SCHEMA,
+      },
+    });
+
+    const text = (response.text || '').trim();
+    if (!text) throw new Error('Empty AI response');
+
+    const parsed = JSON.parse(text);
+    const message: string = parsed.message || 'Mình đã phân tích xong cho bạn rồi đây! ✨';
+
+    if (Array.isArray(parsed.transactions) && parsed.transactions.length > 0) {
+      const cleanedItems: TransactionItem[] = parsed.transactions
+        .filter((t: any) => Number(t.amount) > 0)
+        .map((t: any) => ({
+          title: (t.title || t.category || 'Giao dịch').trim(),
+          amount: Math.round(Math.abs(Number(t.amount))),
+          category: t.category || (t.transactionType === 'income' ? 'Quà tặng & Thu nhập khác' : 'Chi tiêu khác'),
+          transactionType:
+            t.transactionType === 'income' || t.transactionType === 'saving'
+              ? t.transactionType
+              : 'expense',
+          date: normalizeDateString(t.date, todayStr),
+        }));
+
+      if (cleanedItems.length > 1) {
+        return {
+          type: 'batch_transaction',
+          data: cleanedItems,
+          message,
+        };
+      }
+      if (cleanedItems.length === 1) {
+        return {
+          type: 'transaction',
+          data: cleanedItems[0],
+          message,
+        };
+      }
+    }
+
+    if (parsed.intent === 'debt' && parsed.debt && Number(parsed.debt.amount) > 0) {
+      return {
+        type: 'debt',
+        data: {
+          title: parsed.debt.title || (parsed.debt.debtType === 'lent' ? 'Cho vay' : 'Đi vay'),
+          amount: Math.round(Math.abs(Number(parsed.debt.amount))),
+          debtType: parsed.debt.debtType === 'lent' ? 'lent' : 'borrowed',
+          contact_name: parsed.debt.contact_name || 'Người quen',
+          date: normalizeDateString(parsed.debt.date, todayStr),
+        },
+        message,
+      };
+    }
+
+    if (parsed.intent === 'unknown') {
+      return {
+        type: 'unknown',
+        message: parsed.message || 'Xin lỗi, mình chưa hiểu rõ ý bạn lắm 😅',
+      };
+    }
+
+    return {
+      type: 'chat',
+      message,
+    };
   } catch (error) {
-    console.error("AI Parse Error:", error);
-    return { type: 'unknown', message: "Xin lỗi, mình đang gặp trục trặc kỹ thuật. Bạn thử lại sau nhé! 🔧" };
+    console.error('AI Parse Error:', error);
+    return {
+      type: 'unknown',
+      message: 'Xin lỗi, mình đang gặp trục trặc kỹ thuật khi phân tích. Bạn thử lại nhé! 🔧',
+    };
   }
 }
 
 export async function executeAIAction(parseResult: AIParseResult) {
   try {
     if (parseResult.type === 'transaction') {
+      const t = parseResult.data;
       await fetchAPI('/transactions', {
         method: 'POST',
         body: JSON.stringify({
-          title: parseResult.data.title,
-          amount: parseResult.data.amount,
-          category: parseResult.data.category,
-          type: parseResult.data.transactionType.toLowerCase(),
-          date: parseResult.data.date ? new Date(parseResult.data.date).toISOString() : new Date().toISOString()
-        })
+          description: t.title,
+          amount: t.amount,
+          category: t.category,
+          type: t.transactionType.toLowerCase(),
+          date: toSafeVNDateISO(t.date),
+        }),
       });
       revalidatePath('/finance');
-
     } else if (parseResult.type === 'batch_transaction') {
-      for (const t of parseResult.data) {
-        await fetchAPI('/transactions', {
+      const payload = parseResult.data.map((t) => ({
+        description: t.title,
+        amount: t.amount,
+        category: t.category,
+        type: t.transactionType.toLowerCase(),
+        date: toSafeVNDateISO(t.date),
+      }));
+
+      try {
+        await fetchAPI('/transactions/batch', {
           method: 'POST',
-          body: JSON.stringify({
-            title: t.title,
-            amount: t.amount,
-            category: t.category,
-            type: t.transactionType.toLowerCase(),
-            date: t.date ? new Date(t.date).toISOString() : new Date().toISOString()
-          })
+          body: JSON.stringify({ transactions: payload }),
         });
+      } catch {
+        // Fallback song song nếu Backend chưa cập nhật xong endpoint /transactions/batch
+        await Promise.all(
+          payload.map((item) =>
+            fetchAPI('/transactions', {
+              method: 'POST',
+              body: JSON.stringify(item),
+            }),
+          ),
+        );
       }
       revalidatePath('/finance');
-
     } else if (parseResult.type === 'debt') {
       const d = parseResult.data;
+      const safeDate = toSafeVNDateISO(d.date);
       const res = await fetchAPI('/debts', {
         method: 'POST',
         body: JSON.stringify({
           type: d.debtType,
           contactName: d.contact_name || 'Người quen',
           amount: d.amount,
-          date: d.date ? new Date(d.date).toISOString() : new Date().toISOString()
-        })
+          date: safeDate,
+        }),
       });
 
       const txType = d.debtType === 'lent' ? 'expense' : 'income';
@@ -213,26 +410,24 @@ export async function executeAIAction(parseResult: AIParseResult) {
       await fetchAPI('/transactions', {
         method: 'POST',
         body: JSON.stringify({
-          title: txTitle,
+          description: txTitle,
           amount: d.amount,
           category: txCategory,
           type: txType,
-          date: d.date ? new Date(d.date).toISOString() : new Date().toISOString(),
-          debtId: res.data.id
-        })
+          date: safeDate,
+          debtId: res?.data?.id,
+        }),
       });
 
       revalidatePath('/finance/debts');
       revalidatePath('/finance');
-
     }
 
     revalidatePath('/dashboard');
     revalidatePath('/');
     return { success: true };
   } catch (e: any) {
-    console.error("AI Execute error:", e);
-    throw new Error(e.message || "Lưu dữ liệu thất bại");
+    console.error('AI Execute error:', e);
+    throw new Error(e.message || 'Lưu dữ liệu thất bại');
   }
 }
-

@@ -10,7 +10,7 @@ import {
   Car, Heart, Theater, BookOpen, HelpCircle, Landmark, Briefcase, 
   Gift, TrendingUp, ShieldCheck, Vault, LineChart, PiggyBank, Coins,
   ArrowDownRight, ArrowUpRight, Plus, MoreVertical, FileText, Lightbulb,
-  Settings, Repeat, RotateCcw, Target
+  Settings, Repeat, RotateCcw, Target, Sparkles
 } from 'lucide-react';
 import { getMonthlyTransactions, addTransaction, addTransactionsBatch, deleteTransaction, deleteAllTransactions, updateTransaction, getBalanceHubData, aiCategorize } from './actions';
 import { createRecurringTransaction, deleteRecurringTransaction, toggleRecurringTransaction, getRecurringTransactions, applyDueRecurringTransactions, type RecurringTransactionType } from './recurringActions';
@@ -196,6 +196,16 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
       return;
     }
     fetchDashboardData();
+  }, [year, month]);
+
+  // Tự động làm mới danh sách khi lưu giao dịch từ trợ lý AI (AIChatbot)
+  useEffect(() => {
+    const handleAIUpdated = () => {
+      setListFilter('all');
+      fetchDashboardData();
+    };
+    window.addEventListener('savora-transactions-updated', handleAIUpdated);
+    return () => window.removeEventListener('savora-transactions-updated', handleAIUpdated);
   }, [year, month]);
   const isSubmittingRef = useRef(false);
   const [pendingTransactions, setPendingTransactions] = useState<any[]>([]);
@@ -659,9 +669,18 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
               <h3 className="text-base font-heading font-bold text-foreground">
                 {editingId ? 'Sửa giao dịch' : 'Thêm giao dịch'}
               </h3>
-              {editingId && (
+              {editingId ? (
                 <button onClick={handleCancelEdit} className="ml-auto p-1.5 text-foreground/40 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
                   <X className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-savora-ai', { detail: { prefillTemplate: false } }))}
+                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-teal/15 to-deep-violet/15 text-emerald-700 dark:text-emerald-300 border border-emerald-teal/25 hover:from-emerald-teal/25 hover:to-deep-violet/25 transition-all cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-teal" />
+                  <span>Nhập list AI</span>
                 </button>
               )}
             </div>
