@@ -2,24 +2,36 @@
 
 import { revalidatePath } from 'next/cache';
 import { fetchAPI } from '@/lib/api';
-import { getCachedUser } from '@/lib/auth';
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { getCachedUser, getCachedProfile } from '@/lib/auth';
 
 function getVNTime(date: Date = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date);
 }
+
+const EMPTY_BALANCE_HUB = {
+  balance: 0,
+  monthlyIncome: 0,
+  monthlySpent: 0,
+  totalSavings: 0,
+  initialBalance: 0,
+  monthlyBudget: 0,
+  thisMonthSaving: 0,
+  lastMonthSaving: 0,
+};
 
 // ==========================================
 // QUẢN LÝ GIAO DỊCH (THÔNG QUA BACKEND API)
 // ==========================================
 
 export async function getMonthlyTransactions(year: number, month: number) {
+  const user = await getCachedUser();
+  if (!user) return [];
+
   try {
-    // Để đơn giản, ta fetch 1000 giao dịch mới nhất (nếu app to hơn thì truyền param startDate, endDate cho API)
-    const res = await fetchAPI('/transactions?limit=1000');
+    const res = await fetchAPI(`/transactions?year=${year}&month=${month}&limit=1000`);
     const transactions = res.data || [];
 
-    // Lọc bằng múi giờ VN để tránh lệch múi giờ trên server Vercel (UTC)
+    // Lọc bằng múi giờ VN để tránh lệch múi giờ trên server Vercel (UTC) và tương thích ngược
     return transactions.filter((t: any) => {
       const vnDateStr = getVNTime(new Date(t.date));
       const [y, m] = vnDateStr.split('-').map(Number);
@@ -166,63 +178,89 @@ export async function updateTransaction(id: string, formData: FormData) {
 }
 
 export async function getBalanceHubData() {
+  const authUser = await getCachedUser();
+  if (!authUser) return EMPTY_BALANCE_HUB;
+
   try {
-    const res = await fetchAPI('/transactions?limit=10000');
-    const transactions = res.data || [];
-
-    let totalIncome = 0;
-    let totalExpense = 0;
-    let totalSavings = 0;
-    let monthlyIncome = 0;
-    let monthlySpent = 0;
-    let thisMonthSaving = 0;
-    let lastMonthSaving = 0;
-
-    const today = new Date();
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
-    const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
-    const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
-
-    transactions.forEach((t: any) => {
-      const d = new Date(t.date);
-      const isThisMonth = d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-      const isLastMonth = d.getMonth() === lastMonth && d.getFullYear() === lastMonthYear;
-
-      if (t.type === 'income') totalIncome += t.amount;
-      if (t.type === 'expense') totalExpense += t.amount;
-      if (t.type === 'saving') totalSavings += t.amount;
-
-      if (isThisMonth) {
-        if (t.type === 'income') monthlyIncome += t.amount;
-        if (t.type === 'expense') monthlySpent += t.amount;
-        if (t.type === 'saving') thisMonthSaving += t.amount;
+    const fetchSummaryWithFallback = async () => {
+      try {
+        const summaryRes = await fetchAPI('/transactions/summary');
+        if (summaryRes && typeof summaryRes.totalIncome === 'number') {
+          return summaryRes;
+        }
+      } catch {
+        // Fallback tương thích ngược nếu Backend chưa cập nhật endpoint /transactions/summary
       }
 
-      if (isLastMonth && t.type === 'saving') {
-        lastMonthSaving += t.amount;
-      }
-    });
+      const res = await fetchAPI('/transactions?limit=10000');
+      const transactions = res.data || [];
 
-    const userRes = await fetchAPI('/users/me');
-    const user = userRes || {};
+      let totalIncome = 0;
+      let totalExpense = 0;
+      let totalSavings = 0;
+      let monthlyIncome = 0;
+      let monthlySpent = 0;
+      let thisMonthSaving = 0;
+      let lastMonthSaving = 0;
+
+      const [currentYear, currentMonth] = getVNTime(new Date()).split('-').map(Number);
+      const lastMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+      const lastMonthYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+
+      transactions.forEach((t: any) => {
+        const [y, m] = getVNTime(new Date(t.date)).split('-').map(Number);
+        const isThisMonth = m === currentMonth && y === currentYear;
+        const isLastMonth = m === lastMonth && y === lastMonthYear;
+        const amount = Number(t.amount) || 0;
+
+        if (t.type === 'income') totalIncome += amount;
+        if (t.type === 'expense') totalExpense += amount;
+        if (t.type === 'saving') totalSavings += amount;
+
+        if (isThisMonth) {
+          if (t.type === 'income') monthlyIncome += amount;
+          if (t.type === 'expense') monthlySpent += amount;
+          if (t.type === 'saving') thisMonthSaving += amount;
+        }
+
+        if (isLastMonth && t.type === 'saving') {
+          lastMonthSaving += amount;
+        }
+      });
+
+      return {
+        totalIncome,
+        totalExpense,
+        totalSavings,
+        monthlyIncome,
+        monthlySpent,
+        thisMonthSaving,
+        lastMonthSaving,
+      };
+    };
+
+    const [stats, dbUser] = await Promise.all([
+      fetchSummaryWithFallback(),
+      getCachedProfile(),
+    ]);
+
+    const user = dbUser || {};
     const initialBalance = Number(user.initial_balance) || 0;
     const monthlyBudget = Number(user.monthly_budget) || 5000000;
-
-    const balance = initialBalance + totalIncome - totalExpense - totalSavings;
+    const balance = initialBalance + stats.totalIncome - stats.totalExpense - stats.totalSavings;
 
     return {
       balance,
-      monthlyIncome,
-      monthlySpent,
-      totalSavings,
-      thisMonthSaving,
-      lastMonthSaving,
+      monthlyIncome: stats.monthlyIncome,
+      monthlySpent: stats.monthlySpent,
+      totalSavings: stats.totalSavings,
+      thisMonthSaving: stats.thisMonthSaving,
+      lastMonthSaving: stats.lastMonthSaving,
       initialBalance,
-      monthlyBudget
+      monthlyBudget,
     };
   } catch (e) {
-    return { balance: 0, monthlyIncome: 0, monthlySpent: 0, totalSavings: 0, initialBalance: 0, monthlyBudget: 0, thisMonthSaving: 0, lastMonthSaving: 0 };
+    return EMPTY_BALANCE_HUB;
   }
 }
 

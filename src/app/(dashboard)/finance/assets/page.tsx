@@ -1,4 +1,4 @@
-﻿import { redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { getCachedUser } from '@/lib/auth';
 import AssetsClient from './AssetsClient';
 import { getAssets } from './actions';
@@ -10,10 +10,10 @@ export const metadata = {
 };
 
 export default async function AssetsPage() {
-  const user = await getCachedUser();
-
-  const initialAssets = await getAssets();
-  const balanceData = await getBalanceHubData();
+  const [initialAssets, balanceData] = await Promise.all([
+    getAssets(),
+    getBalanceHubData(),
+  ]);
 
   return (
     <AssetsClient initialAssets={initialAssets} cashBalance={balanceData.balance} />

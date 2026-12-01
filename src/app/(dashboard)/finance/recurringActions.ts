@@ -1,7 +1,8 @@
-﻿'use server';
+'use server';
 
 import { revalidatePath } from 'next/cache';
 import { fetchAPI } from '@/lib/api';
+import { getCachedUser } from '@/lib/auth';
 
 function getVNTime(date: Date = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date);
@@ -24,6 +25,9 @@ export interface RecurringTransactionType {
 }
 
 export async function getRecurringTransactions(): Promise<RecurringTransactionType[]> {
+  const user = await getCachedUser();
+  if (!user) return [];
+
   try {
     const res = await fetchAPI('/recurrings');
     const rules = res.data || [];
@@ -93,9 +97,12 @@ export async function deleteRecurringTransaction(id: string) {
 }
 
 export async function applyDueRecurringTransactions(): Promise<number> {
+  const user = await getCachedUser();
+  if (!user) return 0;
+
   try {
-    await fetchAPI('/recurrings/trigger', { method: 'POST' });
-    return 1;
+    const res = await fetchAPI('/recurrings/trigger', { method: 'POST', timeoutMs: 8000 });
+    return typeof res?.appliedCount === 'number' ? res.appliedCount : 0;
   } catch (e) {
     console.error('Trigger fail', e);
     return 0;

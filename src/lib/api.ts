@@ -2,15 +2,14 @@ import { getCachedUser } from "./auth";
 import { getSession } from "next-auth/react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5005";
+const DEFAULT_FETCH_TIMEOUT_MS = 10000;
 
-export async function fetchAPI(endpoint: string, options: RequestInit = {}) {
-  console.log(`[MOCK API] Bypassing ${options.method || 'GET'} ${endpoint}`);
+export interface FetchAPIOptions extends RequestInit {
+  timeoutMs?: number;
+}
 
-
-
-
-
-
+export async function fetchAPI(endpoint: string, options: FetchAPIOptions = {}) {
+  const { timeoutMs = DEFAULT_FETCH_TIMEOUT_MS, ...fetchOptions } = options;
 
   // Các endpoint đã được làm thật ở Backend
   if (
@@ -27,8 +26,6 @@ export async function fetchAPI(endpoint: string, options: RequestInit = {}) {
     endpoint.includes("/places") ||
     endpoint.includes("/dashboard")
   ) {
-    console.log(`[REAL API] Calling ${options.method || 'GET'} ${API_BASE_URL}${endpoint}`);
-    
     // Gắn Token vào Request
     let user: any = null;
     if (typeof window === "undefined") {
@@ -40,29 +37,40 @@ export async function fetchAPI(endpoint: string, options: RequestInit = {}) {
     
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
-      ...(options.headers as Record<string, string> || {}),
+      ...(fetchOptions.headers as Record<string, string> || {}),
     };
     
     if (user && (user as any).accessToken) {
       headers["Authorization"] = `Bearer ${(user as any).accessToken}`;
     }
 
-    const res = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-      cache: 'no-store'
-    });
+    const signal = fetchOptions.signal ?? AbortSignal.timeout(timeoutMs);
+
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...fetchOptions,
+        headers,
+        signal,
+        cache: 'no-store'
+      });
+    } catch (error: any) {
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+        throw new Error(`Kết nối máy chủ quá thời gian chờ (${timeoutMs / 1000}s) tại ${endpoint}`);
+      }
+      throw error;
+    }
     
     if (!res.ok) {
       if (res.status === 401 || res.status === 403) {
-        if (!options.method || options.method === 'GET') {
+        if (!fetchOptions.method || fetchOptions.method === 'GET') {
           return { data: [], success: false, message: "Unauthorized" };
         } else {
           throw new Error('Bạn cần đăng nhập để thực hiện thao tác này');
         }
       }
       const err = await res.text();
-      throw new Error(err);
+      throw new Error(err || `HTTP ${res.status}`);
     }
     const text = await res.text();
     return text ? JSON.parse(text) : {};

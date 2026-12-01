@@ -13,7 +13,7 @@ import {
   Settings, Repeat, RotateCcw, Target
 } from 'lucide-react';
 import { getMonthlyTransactions, addTransaction, addTransactionsBatch, deleteTransaction, deleteAllTransactions, updateTransaction, getBalanceHubData, aiCategorize } from './actions';
-import { createRecurringTransaction, deleteRecurringTransaction, toggleRecurringTransaction, getRecurringTransactions, type RecurringTransactionType } from './recurringActions';
+import { createRecurringTransaction, deleteRecurringTransaction, toggleRecurringTransaction, getRecurringTransactions, applyDueRecurringTransactions, type RecurringTransactionType } from './recurringActions';
 import { useDialog } from '@/components/ui/DialogProvider';
 import { QuickConfig } from './QuickConfig';
 
@@ -85,6 +85,15 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
 
   useEffect(() => {
     setIsMounted(true);
+    // Kiểm tra ngầm các khoản định kỳ đến hạn sau khi giao diện đã hiển thị để không chặn SSR
+    if (initialRecurring.some((r) => r.is_active)) {
+      applyDueRecurringTransactions().then((appliedCount) => {
+        if (appliedCount > 0) {
+          fetchDashboardData();
+          refreshRecurring();
+        }
+      });
+    }
   }, []);
 
   const [editingId, setEditingId] = useState<string | null>(null);

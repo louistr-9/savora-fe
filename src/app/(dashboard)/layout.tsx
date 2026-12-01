@@ -1,5 +1,4 @@
-import { redirect } from 'next/navigation';
-import { getCachedUser } from '@/lib/auth';
+import { getCachedUser, getCachedProfile } from '@/lib/auth';
 import { Sidebar } from '@/components/Sidebar';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -10,22 +9,10 @@ export default async function DashboardLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getCachedUser();
-
-  // Bỏ chặn redirect để hỗ trợ Guest Mode
-  // if (!user) {
-  //   redirect('/login');
-  // }
-
-  let dbUser: any = null;
-  if (user) {
-    try {
-      const { fetchAPI } = await import('@/lib/api');
-      dbUser = await fetchAPI('/users/me');
-    } catch (e) {
-      console.error('Lỗi khi lấy thông tin user trong layout:', e);
-    }
-  }
+  const [user, dbUser] = await Promise.all([
+    getCachedUser(),
+    getCachedProfile(),
+  ]);
 
   const displayName = dbUser?.name ?? user?.user_metadata?.full_name ?? user?.name ?? user?.email?.split('@')[0] ?? 'Khách';
   const avatarUrl = dbUser?.avatar_url ?? user?.user_metadata?.avatar_url ?? user?.image ?? null;

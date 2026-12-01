@@ -1,6 +1,6 @@
-﻿import { FinanceClient } from './FinanceClient';
+import { FinanceClient } from './FinanceClient';
 import { getBalanceHubData, getMonthlyTransactions } from './actions';
-import { applyDueRecurringTransactions, getRecurringTransactions } from './recurringActions';
+import { getRecurringTransactions } from './recurringActions';
 import { getCachedUser } from '@/lib/auth';
 import { fetchAPI } from '@/lib/api';
 
@@ -10,39 +10,52 @@ export const metadata = {
 };
 
 export default async function FinancePage() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
+  const vnToday = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+  const [year, month] = vnToday.split('-').map(Number);
 
-  await applyDueRecurringTransactions();
+  const user = await getCachedUser();
 
-  const [balanceHubData, monthlyTxs, recurringList] = await Promise.all([
+  if (!user) {
+    return (
+      <FinanceClient
+        initialBalanceInfo={{
+          balance: 0,
+          monthlyIncome: 0,
+          monthlySpent: 0,
+          totalSavings: 0,
+          initialBalance: 0,
+          monthlyBudget: 0,
+        }}
+        initialTransactions={[]}
+        initialYear={year}
+        initialMonth={month}
+        initialRecurring={[]}
+        savingAssets={[]}
+      />
+    );
+  }
+
+  const [balanceHubData, monthlyTxs, recurringList, assetsRes] = await Promise.all([
     getBalanceHubData(),
     getMonthlyTransactions(year, month),
     getRecurringTransactions(),
-  ]);
-  
-  const user = await getCachedUser();
-  let savingAssets: any[] = [];
-  
-  if (user) {
-    try {
-      const res = await fetchAPI('/assets');
-      const assets = res.data || [];
-      savingAssets = assets
-        .filter((a: any) => a.type === 'saving')
-        .map((a: any) => ({
-          id: a.id,
-          name: a.name,
-          value: a.value
-        }));
-    } catch (e) {
+    fetchAPI('/assets').catch((e) => {
       console.error(e);
-    }
-  }
+      return { data: [] };
+    }),
+  ]);
+
+  const assets = assetsRes?.data || [];
+  const savingAssets = assets
+    .filter((a: any) => a.type === 'saving')
+    .map((a: any) => ({
+      id: a.id,
+      name: a.name,
+      value: a.value,
+    }));
 
   return (
-    <FinanceClient 
+    <FinanceClient
       initialBalanceInfo={balanceHubData}
       initialTransactions={monthlyTxs}
       initialYear={year}

@@ -1,29 +1,19 @@
-﻿import { Suspense } from 'react';
-import { redirect } from 'next/navigation';
-import { getCachedUser } from '@/lib/auth';
+import { Suspense } from 'react';
+import { getCachedUser, getCachedProfile } from '@/lib/auth';
 import DashboardHeader from './components/DashboardHeader';
 import { getPremiumDashboardData } from './data';
 import PremiumDashboardClient from './components/premium/PremiumDashboardClient';
 
 export default async function DashboardPage() {
-  const user = await getCachedUser();
-
-  let dbUser: any = null;
-  if (user) {
-    try {
-      const { fetchAPI } = await import('@/lib/api');
-      dbUser = await fetchAPI('/users/me');
-    } catch (e) {
-      console.error('Lỗi khi lấy thông tin user trong dashboard:', e);
-    }
-  }
+  const [user, dbUser, dashboardData] = await Promise.all([
+    getCachedUser(),
+    getCachedProfile(),
+    getPremiumDashboardData(),
+  ]);
 
   const displayName = dbUser?.name ?? user?.user_metadata?.full_name ?? user?.email?.split('@')[0] ?? 'Người dùng';
   const avatarUrl = dbUser?.avatar_url ?? user?.user_metadata?.avatar_url ?? null;
   const email = user?.email ?? '';
-
-  // Fetch the massive premium dashboard data payload
-  const dashboardData = await getPremiumDashboardData();
 
   return (
     <div className="w-full pb-12 space-y-8">
