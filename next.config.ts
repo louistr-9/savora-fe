@@ -12,8 +12,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  eslint: {
-    ignoreDuringBuilds: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'recharts', 'date-fns', 'framer-motion'],
+    staleTimes: {
+      dynamic: 60,
+      static: 180,
+    },
   },
   typescript: {
     ignoreBuildErrors: true,

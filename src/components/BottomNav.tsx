@@ -430,6 +430,7 @@ export function BottomNav({ displayName, avatarUrl, email, role }: { displayName
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={true}
                 onClick={() => {
                   setRadialOpen(false);
                   setMenuOpen(false);

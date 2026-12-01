@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard, Wallet, Map, BarChart3,
   LogOut, Bell, CreditCard, ChevronUp, ChevronDown, User, Palette, Menu, X
@@ -170,6 +170,7 @@ function SubMenuItem({
                   <Link
                     key={sub.href}
                     href={sub.href}
+                    prefetch={true}
                     onClick={onNavClick}
                     className={cn(
                       'flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md transition-colors',
@@ -271,6 +272,7 @@ function SidebarContent({
             <Link
               key={item.href}
               href={item.href!}
+              prefetch={true}
               onClick={onNavClick}
               className={cn(
                 'group flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200',
@@ -452,7 +454,20 @@ function SidebarContent({
 
 export function Sidebar({ displayName, avatarUrl, email, role }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Prefetch ngầm các route chính ngay cả khi menu con "Tài chính" đang đóng
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      ['/finance', '/finance/assets', '/finance/debts', '/net-worth', '/travel', '/report'].forEach((route) => {
+        if (route !== pathname) {
+          router.prefetch(route);
+        }
+      });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [router]);
 
   // Close drawer on route change
   useEffect(() => {
