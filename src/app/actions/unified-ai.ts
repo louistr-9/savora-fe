@@ -94,16 +94,16 @@ export type AIParseResult =
   | { type: 'transaction'; data: TransactionItem; message: string }
   | { type: 'batch_transaction'; data: TransactionItem[]; message: string }
   | {
-      type: 'debt';
-      data: {
-        title: string;
-        amount: number;
-        debtType: 'lent' | 'borrowed';
-        contact_name: string;
-        date: string;
-      };
-      message: string;
-    }
+    type: 'debt';
+    data: {
+      title: string;
+      amount: number;
+      debtType: 'lent' | 'borrowed';
+      contact_name: string;
+      date: string;
+    };
+    message: string;
+  }
   | { type: 'chat'; message: string }
   | { type: 'unknown'; message: string };
 
@@ -216,7 +216,7 @@ export async function parseNaturalLanguage(
   const historyStr =
     recentHistory.length > 0
       ? '\n\nLỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n' +
-        recentHistory.map((t) => `[${t.role === 'user' ? 'User' : 'Bot'}]: ${t.content}`).join('\n')
+      recentHistory.map((t) => `[${t.role === 'user' ? 'User' : 'Bot'}]: ${t.content}`).join('\n')
       : '';
 
   const prompt = `Bạn là "Robot Savora" – trợ lý AI quản lý tài chính thông minh, thân thiện trong ứng dụng Savora.
@@ -257,7 +257,7 @@ QUY TẮC TÁCH DANH SÁCH & NGÀY THÁNG (CỰC KỲ QUAN TRỌNG):
   + "income": lương, thưởng, freelance, bán đồ, được cho/tặng, lãi, cổ tức, hoàn tiền, hoặc có dấu "+" đứng trước số tiền (VD: "+15tr lương").
   + "saving": gửi tiết kiệm, bỏ heo, tích lũy, nạp quỹ dự phòng, đầu tư.
   + "expense": ăn uống, mua sắm, hóa đơn, xăng xe, tiền nhà, giải trí... hoặc dấu "-" trước số tiền.
-- "title": Viết gọn gàng, sạch đẹp, viết hoa chữ cái đầu (VD: "Ăn sáng phở", "Lương tháng 12", "Đổ xăng"), KHÔNG lặp lại chuỗi ngày tháng trong title.
+- "title": Viết gọn gàng, sạch đẹp, viết hoa chữ cái đầu (VD: "Ăn sáng phở", "Lương tháng 12", "Đổ xăng"), KHÔNG lặp lại chuỗi ngày tháng trong title. ĐẶC BIỆT: Nếu người dùng chỉ ghi ngày và số tiền mà không có nội dung (VD: "T6 (20/11): 32k", "CN (22/11): 80k"), tự động hiểu là khoản chi tiêu (transactionType = "expense"), category = "Chi tiêu khác", title = "Chi tiêu ngày DD/MM" (VD: "Chi tiêu ngày 20/11").
 
 DANH MỤC HỆ THỐNG BẮT BUỘC CHỌN ĐÚNG:
 - Nếu transactionType = "expense": 'Ăn uống' | 'Di chuyển' | 'Nhà cửa & Hóa đơn' | 'Mua sắm' | 'Sức khỏe' | 'Giải trí & Quan hệ' | 'Học tập & Phát triển' | 'Chi tiêu khác'
