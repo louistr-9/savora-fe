@@ -63,7 +63,7 @@ export function QuickConfig({ initialBalance, monthlyBudget, variant = 'card' }:
             inputMode="numeric"
             value={balanceStr}
             onChange={handleBalanceChange}
-            className="w-full bg-slate-50 dark:bg-slate-900/50 border border-[var(--border)] rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+            className="w-full bg-slate-50 dark:bg-slate-900/50 border border-[var(--border)] rounded-lg px-3 py-2 text-base sm:text-xs font-bold focus:outline-none focus:ring-1 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
             placeholder="0"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-foreground/30">đ</span>
@@ -80,7 +80,7 @@ export function QuickConfig({ initialBalance, monthlyBudget, variant = 'card' }:
             inputMode="numeric"
             value={budgetStr}
             onChange={handleBudgetChange}
-            className="w-full bg-slate-50 dark:bg-slate-900/50 border border-[var(--border)] rounded-lg px-3 py-2 text-xs font-bold text-orange-600 focus:outline-none focus:ring-1 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+            className="w-full bg-slate-50 dark:bg-slate-900/50 border border-[var(--border)] rounded-lg px-3 py-2 text-base sm:text-xs font-bold text-orange-600 focus:outline-none focus:ring-1 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
             placeholder="0"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-foreground/30">đ</span>

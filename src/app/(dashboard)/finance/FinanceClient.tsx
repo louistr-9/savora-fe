@@ -523,40 +523,31 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
   const filteredSaving = useMemo(() => filteredListTransactions.filter(t => t.type === 'saving').reduce((acc, t) => acc + t.amount, 0), [filteredListTransactions]);
   const filteredBalance = filteredIncome - filteredExpense - filteredSaving;
 
+  useEffect(() => {
+    const anyModalOpen = showDailyDetailModal || showDeleteModal || showResetAllModal || showRecurringModal;
+    if (anyModalOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [showDailyDetailModal, showDeleteModal, showResetAllModal, showRecurringModal]);
+
   return (
     <div className="w-full pb-10">
-      {/* MOBILE TABS (only visible < lg) */}
-      <div className="flex lg:hidden bg-slate-100 dark:bg-slate-800 p-1.5 rounded-[24px] mb-6 w-full shadow-inner border border-slate-200 dark:border-slate-700">
-        <button 
-          onClick={() => setMobileTab('nhap')}
-          className={`flex-1 py-2 text-[14px] font-bold rounded-[20px] transition-all duration-200 ${mobileTab === 'nhap' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
-        >
-          Nhập
-        </button>
-        <button 
-          onClick={() => setMobileTab('giaodich')}
-          className={`flex-1 py-2 text-[14px] font-bold rounded-[20px] transition-all duration-200 ${mobileTab === 'giaodich' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
-        >
-          Giao dịch
-        </button>
-        <button 
-          onClick={() => setMobileTab('lich')}
-          className={`flex-1 py-2 text-[14px] font-bold rounded-[20px] transition-all duration-200 ${mobileTab === 'lich' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
-        >
-          Lịch
-        </button>
-      </div>
-
-      <div className="hidden lg:flex justify-between items-center mb-8">
-        <div>
-          <h2 className="text-3xl font-heading font-bold text-foreground">Quản lý Tài chính</h2>
-          <p className="text-foreground/60 mt-1">Quản trị dòng tiền hiệu quả với góc nhìn tổng quan mới.</p>
+      {/* HEADER (Responsive cho cả Mobile & Desktop) */}
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-4 lg:mb-8">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-heading font-bold text-foreground truncate">Quản lý Tài chính</h2>
+          <p className="hidden lg:block text-foreground/60 mt-1">Quản trị dòng tiền hiệu quả với góc nhìn tổng quan mới.</p>
         </div>
         
-        {/* Top Right: Actions */}
-        <div className="flex items-center gap-3 hidden sm:flex">
+        {/* Top Right: Month Selector & Settings */}
+        <div className="flex items-center gap-2 sm:gap-3 ml-auto">
           {/* Month Selector */}
-          <div className="flex items-center gap-2 bg-card rounded-xl p-1.5 border border-[var(--border)] shadow-sm">
+          <div className="flex items-center gap-1 sm:gap-2 bg-card rounded-xl p-1 sm:p-1.5 border border-[var(--border)] shadow-sm">
             <button 
               onClick={() => {
                 const newDate = new Date(year, month - 2, 1);
@@ -567,9 +558,9 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="flex items-center gap-2 px-3 text-sm font-semibold">
-              <Calendar className="w-4 h-4 text-emerald-teal" />
-              <span>Tháng {month}, {year}</span>
+            <div className="flex items-center gap-1.5 px-1.5 sm:px-3 text-xs sm:text-sm font-semibold whitespace-nowrap">
+              <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-teal shrink-0" />
+              <span>T{month}/{year}</span>
             </div>
             <button 
               onClick={() => {
@@ -587,7 +578,8 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
           <div className="relative" ref={settingsDropdownRef}>
             <button 
               onClick={() => setShowSettingsDropdown(!showSettingsDropdown)}
-              className="p-2.5 bg-card hover:bg-slate-100 dark:hover:bg-slate-800 border border-[var(--border)] shadow-sm rounded-xl transition-colors text-foreground/60 hover:text-foreground"
+              className="p-2 sm:p-2.5 bg-card hover:bg-slate-100 dark:hover:bg-slate-800 border border-[var(--border)] shadow-sm rounded-xl transition-colors text-foreground/60 hover:text-foreground"
+              aria-label="Cài đặt tài chính"
             >
               <Settings className="w-4 h-4" />
             </button>
@@ -598,7 +590,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 10, scale: 0.95 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 mt-2 w-72 bg-card border border-[var(--border)] shadow-xl rounded-xl z-50 overflow-hidden"
+                  className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-card border border-[var(--border)] shadow-xl rounded-xl z-50 overflow-hidden"
                 >
                   <div className="p-1.5 flex flex-col">
                     <button 
@@ -639,7 +631,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
 
                     <div className="h-[1px] bg-[var(--border)] my-1 mx-2" />
                     <button 
-                      onClick={() => setShowResetAllModal(true)}
+                      onClick={() => { setShowSettingsDropdown(false); setShowResetAllModal(true); }}
                       className="flex items-center gap-2.5 px-3 py-2.5 text-sm font-medium hover:bg-rose-50 dark:hover:bg-rose-900/20 text-rose-600 rounded-lg transition-colors w-full text-left"
                     >
                       <RotateCcw className="w-4 h-4" /> Reset toàn bộ
@@ -650,6 +642,28 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
             </AnimatePresence>
           </div>
         </div>
+      </div>
+
+      {/* MOBILE TABS (only visible < lg) */}
+      <div className="flex lg:hidden bg-slate-100 dark:bg-slate-800 p-1.5 rounded-[24px] mb-5 w-full shadow-inner border border-slate-200 dark:border-slate-700">
+        <button 
+          onClick={() => setMobileTab('nhap')}
+          className={`flex-1 py-2 text-[14px] font-bold rounded-[20px] transition-all duration-200 ${mobileTab === 'nhap' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
+        >
+          Nhập
+        </button>
+        <button 
+          onClick={() => setMobileTab('giaodich')}
+          className={`flex-1 py-2 text-[14px] font-bold rounded-[20px] transition-all duration-200 ${mobileTab === 'giaodich' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
+        >
+          Giao dịch
+        </button>
+        <button 
+          onClick={() => setMobileTab('lich')}
+          className={`flex-1 py-2 text-[14px] font-bold rounded-[20px] transition-all duration-200 ${mobileTab === 'lich' ? 'bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-foreground/60 hover:text-foreground'}`}
+        >
+          Lịch
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -744,7 +758,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                       name="title"
                       required={transactionType !== 'saving'}
                       placeholder={transactionType === 'saving' ? "Không bắt buộc (Tự động lấy tên mục tiêu)" : "Ví dụ: Ăn sáng phở bò..."}
-                      className="w-full text-sm bg-background border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 transition-all placeholder:text-foreground/30" 
+                      className="w-full text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 transition-all placeholder:text-foreground/30" 
                     />
                   </div>
 
@@ -890,7 +904,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                           required 
                           value={selectedCategory}
                           onChange={(e) => setSelectedCategory(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2.5 text-sm border border-[var(--border)] rounded-xl outline-none transition-all cursor-pointer bg-background focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 appearance-none"
+                          className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm border border-[var(--border)] rounded-xl outline-none transition-all cursor-pointer bg-background focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 appearance-none"
                         >
                           {(transactionType === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).map(cat => (
                             <option key={cat} value={cat}>{cat}</option>
@@ -908,12 +922,13 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                   </div>
                   <input 
                     type="text" 
+                    inputMode="numeric"
                     name="amount"
                     required
                     value={amountDisplay}
                     onChange={handleAmountChange}
                     placeholder="0" 
-                    className="w-full pl-12 pr-12 py-2.5 text-sm font-semibold bg-background border border-[var(--border)] rounded-xl outline-none focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 transition-all" 
+                    className="w-full pl-12 pr-12 py-2.5 text-base sm:text-sm font-semibold bg-background border border-[var(--border)] rounded-xl outline-none focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 transition-all" 
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-foreground/40">VND</span>
                 </div>
@@ -924,7 +939,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                       key={amt}
                       type="button"
                       onClick={() => addQuickAmount(amt)}
-                      className="flex-1 py-1 bg-slate-50 dark:bg-slate-800 border border-[var(--border)] rounded-lg text-[10px] font-medium text-foreground/60 hover:text-foreground hover:border-foreground/20 transition-colors"
+                      className="flex-1 py-2 bg-slate-50 dark:bg-slate-800 border border-[var(--border)] rounded-lg text-xs font-semibold text-foreground/70 hover:text-foreground hover:border-foreground/20 active:scale-95 transition-all"
                     >
                       + {formatCompact(amt)}
                     </button>
@@ -941,7 +956,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                     name="date"
                     required
                     defaultValue={`${year}-${String(month).padStart(2, '0')}-${String(selectedDate).padStart(2, '0')}`}
-                    className="w-full pl-10 pr-4 py-2.5 text-sm bg-background border border-[var(--border)] rounded-xl outline-none focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 transition-all" 
+                    className="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl outline-none focus:border-emerald-teal focus:ring-1 focus:ring-emerald-teal/30 transition-all" 
                   />
                 </div>
               </div>
@@ -1433,10 +1448,10 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                         </div>
                       )}
                       <div 
-                        className="group flex items-center p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border border-transparent hover:border-[var(--border)] relative"
+                        className="group flex items-center gap-2 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors border border-transparent hover:border-[var(--border)] relative"
                       >
-                        <div className={`flex items-center gap-3 w-[45%] sm:w-1/3`}>
-                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${t.bg} ${t.color} ${t.color}`}>
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${t.bg} ${t.color}`}>
                             <Icon className="w-5 h-5" strokeWidth={2} />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1456,18 +1471,18 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                           </div>
                         </div>
                         
-                        <div className="flex-1 flex justify-center items-center">
+                        <div className="hidden sm:flex justify-center items-center px-2">
                           {timeString && <span className="text-[11px] font-medium text-foreground/40">{timeString}</span>}
                         </div>
 
-                        <div className="w-[45%] sm:w-1/3 flex items-center justify-end gap-3 relative overflow-visible">
-                          <span className={`inline-block text-sm font-bold font-mono whitespace-nowrap transition-transform duration-300 group-hover:-translate-x-16 ${isIncome ? 'text-emerald-500' : isSaving ? 'text-indigo-600' : 'text-rose-500'}`}>
+                        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
+                          <span className={`inline-block text-xs sm:text-sm font-bold font-mono whitespace-nowrap lg:transition-transform lg:duration-300 lg:group-hover:-translate-x-16 ${isIncome ? 'text-emerald-500' : isSaving ? 'text-indigo-600' : 'text-rose-500'}`}>
                             {isIncome ? '+' : isSaving ? '' : '-'}{formatMoney(Math.abs(t.amount))}đ
                           </span>
                           
-                          <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity absolute right-0 bg-card/80 backdrop-blur-sm p-1 rounded-lg">
-                            <button onClick={() => handleEdit(t)} className="p-1.5 text-foreground/40 hover:text-emerald-teal hover:bg-emerald-teal/10 rounded-md transition-colors"><Pencil className="w-3.5 h-3.5" /></button>
-                            <button onClick={() => handleDelete(t.id)} className="p-1.5 text-foreground/40 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
+                          <div className="flex items-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity lg:absolute lg:right-2 bg-card/80 backdrop-blur-sm p-0.5 sm:p-1 rounded-lg">
+                            <button onClick={() => handleEdit(t)} className="p-1.5 text-foreground/45 hover:text-emerald-teal hover:bg-emerald-teal/10 rounded-md transition-colors" aria-label="Sửa giao dịch"><Pencil className="w-3.5 h-3.5" /></button>
+                            <button onClick={() => handleDelete(t.id)} className="p-1.5 text-foreground/45 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors" aria-label="Xóa giao dịch"><Trash2 className="w-3.5 h-3.5" /></button>
                           </div>
                         </div>
                       </div>
@@ -1492,7 +1507,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
       {/* DAILY DETAIL MODAL */}
       <AnimatePresence>
         {showDailyDetailModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowDailyDetailModal(false)} className="absolute inset-0" />
             
             <motion.div 
@@ -1500,7 +1515,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
               animate={{ y: 0, opacity: 1 }} 
               exit={{ y: '100%', opacity: 0 }} 
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="relative w-full h-[90vh] sm:h-auto sm:max-h-[90vh] max-w-md bg-card sm:border border-[var(--border)] rounded-t-[1.5rem] sm:rounded-2xl shadow-2xl flex flex-col mt-auto sm:mt-0"
+              className="relative w-full h-[88dvh] sm:h-auto sm:max-h-[88dvh] max-w-md bg-card sm:border border-[var(--border)] rounded-t-[1.5rem] sm:rounded-2xl shadow-2xl flex flex-col mt-auto sm:mt-0 pb-[env(safe-area-inset-bottom)]"
             >
               {/* Header */}
               <div className="flex items-center justify-between p-4 sm:p-5 border-b border-[var(--border)] shrink-0">
@@ -1599,16 +1614,9 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                             </span>
                             {timeString && <span className="text-[10px] font-medium text-foreground/40 mt-1">{timeString}</span>}
                           </div>
-                          <div className="pl-1 border-l border-[var(--border)]/50 py-1 flex items-center">
-                            <button className="p-1.5 text-foreground/30 hover:text-foreground transition-colors group">
-                              <MoreVertical className="w-4 h-4" />
-                            </button>
-                            
-                            {/* Submenu for Edit/Delete (visible on hover) */}
-                            <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity absolute right-12 top-1/2 -translate-y-1/2 bg-card/95 backdrop-blur-sm p-1.5 rounded-lg shadow-sm border border-[var(--border)] gap-1">
-                              <button onClick={() => { setShowDailyDetailModal(false); handleEdit(t); }} className="p-1.5 text-foreground/50 hover:text-emerald-teal hover:bg-emerald-teal/10 rounded-md transition-colors"><Pencil className="w-4 h-4" /></button>
-                              <button onClick={() => { setShowDailyDetailModal(false); handleDelete(t.id); }} className="p-1.5 text-foreground/50 hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors"><Trash2 className="w-4 h-4" /></button>
-                            </div>
+                          <div className="pl-1.5 border-l border-[var(--border)]/50 py-1 flex items-center gap-0.5 shrink-0">
+                            <button onClick={() => { setShowDailyDetailModal(false); handleEdit(t); }} className="p-2 text-foreground/50 hover:text-emerald-teal hover:bg-emerald-teal/10 rounded-lg transition-colors" aria-label="Sửa"><Pencil className="w-4 h-4" /></button>
+                            <button onClick={() => { setShowDailyDetailModal(false); handleDelete(t.id); }} className="p-2 text-foreground/50 hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors" aria-label="Xóa"><Trash2 className="w-4 h-4" /></button>
                           </div>
                         </div>
                       </React.Fragment>
@@ -1657,7 +1665,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
       {/* CONFIRM DELETE MODAL */}
       <AnimatePresence>
         {showDeleteModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowDeleteModal(false)} className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
             <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="relative w-full max-w-sm bg-card border border-[var(--border)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden p-6">
               <div className="flex flex-col items-center text-center">
@@ -1681,7 +1689,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
       {/* CONFIRM RESET ALL MODAL */}
       <AnimatePresence>
         {showResetAllModal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowResetAllModal(false)} className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
             <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="relative w-full max-w-sm bg-card border border-[var(--border)] rounded-[var(--radius-xl)] shadow-2xl overflow-hidden p-6">
               <div className="flex flex-col items-center text-center">
@@ -1705,14 +1713,14 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
       {/* RECURRING TRANSACTIONS MODAL */}
       <AnimatePresence>
         {showRecurringModal && (
-          <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setShowRecurringModal(false)} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
             <motion.div
               initial={{ y: '100%', opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: '100%', opacity: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className="relative w-full sm:max-w-2xl bg-card border-t sm:border border-[var(--border)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+              className="relative w-full sm:max-w-2xl bg-card border-t sm:border border-[var(--border)] rounded-t-[24px] sm:rounded-[var(--radius-xl)] shadow-2xl overflow-hidden flex flex-col max-h-[88dvh] pb-[env(safe-area-inset-bottom)]"
             >
               {/* Header */}
               <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)] shrink-0">
@@ -1760,23 +1768,23 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                         value={recurringForm.title}
                         onChange={e => setRecurringForm(f => ({ ...f, title: e.target.value }))}
                         placeholder="Ví dụ: Lương tháng, Tiền nhà..."
-                        className="w-full text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all"
+                        className="w-full text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all"
                       />
                     </div>
                     {/* Amount */}
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1 block">Số tiền</label>
                       <input
-                        type="text" required
+                        type="text" inputMode="numeric" required
                         value={recurringForm.amount}
                         onChange={e => setRecurringForm(f => ({ ...f, amount: formatInputAmount(e.target.value) }))}
                         placeholder="0"
-                        className="w-full text-sm font-semibold bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all"
+                        className="w-full text-base sm:text-sm font-semibold bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all"
                       />
                     </div>
                     {/* Category / Asset */}
                     {recurringForm.type === 'saving' ? (
-                      <div>
+                      <div className="col-span-2 sm:col-span-1">
                         <label className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1 block">Gửi vào mục tiêu / Heo đất</label>
                         {savingAssets.length > 0 ? (
                           <select
@@ -1785,7 +1793,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                               const selected = savingAssets.find(a => a.id === e.target.value);
                               setRecurringForm(f => ({ ...f, asset_id: e.target.value, category: selected?.name || 'Bỏ heo' }))
                             }}
-                            className="w-full text-sm bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none font-bold"
+                            className="w-full text-base sm:text-sm bg-indigo-50 dark:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none font-bold"
                           >
                             {savingAssets.map(asset => (
                               <option key={asset.id} value={asset.id}>
@@ -1800,12 +1808,12 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                         )}
                       </div>
                     ) : (
-                      <div>
+                      <div className="col-span-2 sm:col-span-1">
                         <label className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1 block">Danh mục</label>
                         <select
                           value={recurringForm.category}
                           onChange={e => setRecurringForm(f => ({ ...f, category: e.target.value }))}
-                          className="w-full text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none"
+                          className="w-full text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none"
                         >
                           {(recurringForm.type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).map(c => (
                             <option key={c} value={c}>{c}</option>
@@ -1819,7 +1827,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                       <select
                         value={recurringForm.frequency}
                         onChange={e => setRecurringForm(f => ({ ...f, frequency: e.target.value as any }))}
-                        className="w-full text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none"
+                        className="w-full text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none"
                       >
                         <option value="daily">Mỗi ngày</option>
                         <option value="weekly">Mỗi tuần</option>
@@ -1830,10 +1838,10 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                     {recurringForm.frequency === 'monthly' && (
                       <div>
                         <label className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1 block">Ngày trong tháng</label>
-                        <input type="number" min={1} max={28}
+                        <input type="number" inputMode="numeric" min={1} max={28}
                           value={recurringForm.day_of_month}
                           onChange={e => setRecurringForm(f => ({ ...f, day_of_month: Number(e.target.value) }))}
-                          className="w-full text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all"
+                          className="w-full text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all"
                         />
                       </div>
                     )}
@@ -1843,7 +1851,7 @@ export function FinanceClient({ initialBalanceInfo, initialTransactions, initial
                         <select
                           value={recurringForm.day_of_week}
                           onChange={e => setRecurringForm(f => ({ ...f, day_of_week: Number(e.target.value) }))}
-                          className="w-full text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none"
+                          className="w-full text-base sm:text-sm bg-background border border-[var(--border)] rounded-xl px-3 py-2.5 outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/30 transition-all appearance-none"
                         >
                           <option value={0}>Chủ Nhật</option>
                           <option value={1}>Thứ Hai</option>

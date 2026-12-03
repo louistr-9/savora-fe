@@ -123,7 +123,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
         animate={{ opacity: 1, y: 0 }}
         className="mb-10 text-center"
       >
-        <h1 className="text-4xl font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-teal via-indigo-500 to-purple-600 mb-3">
+        <h1 className="text-2xl sm:text-4xl font-heading font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-teal via-indigo-500 to-purple-600 mb-3">
           Tài khoản & Tích hợp
         </h1>
         <p className="text-foreground/60 text-lg">Cá nhân hóa trải nghiệm và kết nối với các trợ lý AI ảo.</p>
@@ -139,13 +139,13 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
           className="relative overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900/50 dark:to-slate-800/50 rounded-3xl border border-slate-200/60 dark:border-slate-700/50 p-1 shadow-sm group hover:shadow-md transition-all duration-300"
         >
           <div className="absolute inset-0 bg-grid-slate-200/50 dark:bg-grid-slate-800/50 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.5))] dark:[mask-image:linear-gradient(0deg,black,rgba(0,0,0,0.5))] -z-10" />
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5 p-6 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl rounded-[22px]">
-            <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform duration-500">
-              <ShieldCheck className="w-7 h-7" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 p-5 sm:p-6 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl rounded-[22px]">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-indigo-500 to-purple-600 text-white rounded-2xl flex items-center justify-center shrink-0 shadow-lg shadow-indigo-500/20 group-hover:scale-110 transition-transform duration-500">
+              <ShieldCheck className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
-            <div>
-              <p className="text-sm font-semibold text-foreground/70 uppercase tracking-wider mb-1">Tài khoản cốt lõi</p>
-              <p className="text-lg font-medium text-foreground">{initialData.email}</p>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-semibold text-foreground/70 uppercase tracking-wider mb-1">Tài khoản cốt lõi</p>
+              <p className="text-base sm:text-lg font-medium text-foreground break-all">{initialData.email}</p>
             </div>
             <div className="sm:ml-auto">
               <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold rounded-full border border-emerald-500/20 shadow-sm">
@@ -161,7 +161,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-8 shadow-xl shadow-slate-200/20 dark:shadow-black/40 relative overflow-hidden"
+          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-200/20 dark:shadow-black/40 relative overflow-hidden"
         >
           {/* Decorative blur */}
           <div className="absolute -top-24 -right-24 w-48 h-48 bg-emerald-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -184,7 +184,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                   placeholder="Ví dụ: Shark Bình"
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-sm focus:border-emerald-teal focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-teal/10 transition-all shadow-inner"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-base sm:text-sm focus:border-emerald-teal focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-teal/10 transition-all shadow-inner"
                   required
                 />
               </div>
@@ -204,7 +204,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                     placeholder="https://.../avatar.jpg"
                     value={formData.avatarUrl}
                     onChange={(e) => setFormData({ ...formData, avatarUrl: e.target.value })}
-                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-sm focus:border-emerald-teal focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-teal/10 transition-all shadow-inner"
+                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-base sm:text-sm focus:border-emerald-teal focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-teal/10 transition-all shadow-inner"
                   />
                 </div>
                 {/* Avatar Preview */}
@@ -235,7 +235,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-8 shadow-xl shadow-slate-200/20 dark:shadow-black/40 relative overflow-hidden"
+          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-200/20 dark:shadow-black/40 relative overflow-hidden"
         >
           <div className="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
           
@@ -253,11 +253,11 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                   <Wallet className="w-5 h-5" />
                 </div>
                 <input
-                  id="initialBalance" name="initialBalance" type="text"
+                  id="initialBalance" name="initialBalance" type="text" inputMode="numeric"
                   placeholder="Ví dụ: 10,000,000"
                   value={formData.initialBalance}
                   onChange={(e) => handleCurrencyChange('initialBalance', e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-sm focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-amber-500/10 transition-all shadow-inner font-mono tracking-wider"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-base sm:text-sm focus:border-amber-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-amber-500/10 transition-all shadow-inner font-mono tracking-wider"
                 />
               </div>
               <p className="text-xs text-foreground/50 ml-1">Số tiền bạn đã có sẵn trước khi dùng Savora.</p>
@@ -272,11 +272,11 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                   <Target className="w-5 h-5" />
                 </div>
                 <input
-                  id="monthlyBudget" name="monthlyBudget" type="text"
+                  id="monthlyBudget" name="monthlyBudget" type="text" inputMode="numeric"
                   placeholder="Ví dụ: 5,000,000"
                   value={formData.monthlyBudget}
                   onChange={(e) => handleCurrencyChange('monthlyBudget', e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-sm focus:border-rose-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-rose-500/10 transition-all shadow-inner font-mono tracking-wider"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/50 pl-11 pr-4 py-3.5 text-base sm:text-sm focus:border-rose-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-4 focus:ring-rose-500/10 transition-all shadow-inner font-mono tracking-wider"
                 />
               </div>
               <p className="text-xs text-foreground/50 ml-1">Giúp hiển thị tiến độ và cảnh báo nếu bạn tiêu lố.</p>
@@ -289,7 +289,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-8 shadow-xl shadow-slate-200/20 dark:shadow-black/40 relative overflow-hidden"
+          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-200/20 dark:shadow-black/40 relative overflow-hidden"
         >
           <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -307,11 +307,11 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                 <div className="flex-1">
                   <label htmlFor="telegramChatId" className="text-sm font-bold text-foreground mb-1 block">Telegram Chat ID</label>
                   <input
-                    id="telegramChatId" name="telegramChatId" type="text"
+                    id="telegramChatId" name="telegramChatId" type="text" inputMode="numeric"
                     placeholder="Ví dụ: 1234567, 9876543"
                     value={formData.telegramChatId}
                     onChange={(e) => setFormData({ ...formData, telegramChatId: e.target.value })}
-                    className="w-full rounded-xl border border-transparent bg-slate-100 dark:bg-slate-900 px-4 py-2.5 text-sm focus:border-[#0088cc] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0088cc]/20 transition-all"
+                    className="w-full rounded-xl border border-transparent bg-slate-100 dark:bg-slate-900 px-4 py-2.5 text-base sm:text-sm focus:border-[#0088cc] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0088cc]/20 transition-all"
                   />
                 </div>
                 <button type="button" onClick={() => setActiveModal('telegram')} className="text-xs text-white bg-[#0088cc] hover:bg-[#0077b5] px-4 py-2.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 shrink-0 self-start md:self-end">
@@ -329,11 +329,11 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                 <div className="flex-1">
                   <label htmlFor="discordUserId" className="text-sm font-bold text-foreground mb-1 block">Discord User ID</label>
                   <input
-                    id="discordUserId" name="discordUserId" type="text"
+                    id="discordUserId" name="discordUserId" type="text" inputMode="numeric"
                     placeholder="Ví dụ: 123456789012345678"
                     value={formData.discordUserId}
                     onChange={(e) => setFormData({ ...formData, discordUserId: e.target.value })}
-                    className="w-full rounded-xl border border-transparent bg-slate-100 dark:bg-slate-900 px-4 py-2.5 text-sm focus:border-[#5865F2] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/20 transition-all"
+                    className="w-full rounded-xl border border-transparent bg-slate-100 dark:bg-slate-900 px-4 py-2.5 text-base sm:text-sm focus:border-[#5865F2] focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-[#5865F2]/20 transition-all"
                   />
                 </div>
                 <button type="button" onClick={() => setActiveModal('discord')} className="text-xs text-white bg-[#5865F2] hover:bg-[#4752C4] px-4 py-2.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 shrink-0 self-start md:self-end">
@@ -355,7 +355,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                     placeholder="AIzaSy..."
                     value={formData.geminiApiKey}
                     onChange={(e) => setFormData({ ...formData, geminiApiKey: e.target.value })}
-                    className="w-full font-mono tracking-wider rounded-xl border border-transparent bg-white/60 dark:bg-slate-900/60 px-4 py-2.5 text-sm focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    className="w-full font-mono tracking-wider rounded-xl border border-transparent bg-white/60 dark:bg-slate-900/60 px-4 py-2.5 text-base sm:text-sm focus:border-emerald-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
                   />
                 </div>
                 <button type="button" onClick={() => setActiveModal('gemini')} className="text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-4 py-2.5 rounded-xl font-semibold transition-colors flex items-center gap-1.5 shrink-0 self-start md:self-end">
@@ -376,7 +376,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
                     id="aiPersona" name="aiPersona"
                     value={formData.aiPersona}
                     onChange={(e) => setFormData({ ...formData, aiPersona: e.target.value })}
-                    className="w-full rounded-xl border border-transparent bg-slate-100 dark:bg-slate-900 px-4 py-3 text-sm focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
+                    className="w-full rounded-xl border border-transparent bg-slate-100 dark:bg-slate-900 px-4 py-3 text-base sm:text-sm focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
                     style={{ backgroundImage: 'url("data:image/svg+xml,%3csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 20 20\'%3e%3cpath stroke=\'%236b7280\' stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'1.5\' d=\'M6 8l4 4 4-4\'/%3e%3c/svg%3e")', backgroundPosition: 'right 0.5rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em' }}
                   >
                     <option value="professional">🧐 Chuyên gia tài chính (Nghiêm túc)</option>
@@ -395,7 +395,7 @@ export function SettingsClient({ initialData }: SettingsClientProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
-          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-6 shadow-xl shadow-slate-200/20 dark:shadow-black/40 flex items-center justify-between"
+          className="bg-card/40 backdrop-blur-2xl border border-white/20 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-200/20 dark:shadow-black/40 flex items-center justify-between gap-4"
         >
           <div>
             <h2 className="text-lg font-bold flex items-center gap-2 mb-1">

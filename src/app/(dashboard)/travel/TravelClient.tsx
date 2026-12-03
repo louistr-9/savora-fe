@@ -409,59 +409,61 @@ function PlanCard({ plan, onEdit, onDelete, onComplete, onClick, onViewTracking 
         </div>
       )}
 
-      {/* Footer info */}
-      <div className="flex items-center gap-3 text-[11px] text-foreground/50">
-        {daysLeft !== null && (
-          <span className={cn(
-            'flex items-center gap-1',
-            daysLeft < 7 && daysLeft >= 0 ? 'text-amber-500 font-semibold' : '',
-            daysLeft < 0 ? 'text-rose-500 font-semibold' : ''
-          )}>
-            <CalendarDays className="w-3 h-3" />
-            {daysLeft < 0 ? 'Đã qua' : daysLeft === 0 ? 'Hôm nay!' : `${daysLeft} ngày nữa`}
-          </span>
-        )}
-        {plan.ai_suggestions && (
-          <span className="flex items-center gap-1 text-violet-500">
-            <Sparkles className="w-3 h-3" /> AI đã gợi ý
-          </span>
-        )}
-      </div>
+      {/* Footer info + Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--border)]/50 lg:border-t-0 lg:pt-0 lg:mt-0">
+        <div className="flex items-center gap-3 text-[11px] text-foreground/50">
+          {daysLeft !== null && (
+            <span className={cn(
+              'flex items-center gap-1',
+              daysLeft < 7 && daysLeft >= 0 ? 'text-amber-500 font-semibold' : '',
+              daysLeft < 0 ? 'text-rose-500 font-semibold' : ''
+            )}>
+              <CalendarDays className="w-3 h-3" />
+              {daysLeft < 0 ? 'Đã qua' : daysLeft === 0 ? 'Hôm nay!' : `${daysLeft} ngày nữa`}
+            </span>
+          )}
+          {plan.ai_suggestions && (
+            <span className="flex items-center gap-1 text-violet-500">
+              <Sparkles className="w-3 h-3" /> AI đã gợi ý
+            </span>
+          )}
+        </div>
 
-      {/* Actions (hover) */}
-      <div className="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-        {plan.type === 'travel' && !isDone && (
+        {/* Actions (luôn hiện trên cảm ứng, hiện khi hover trên desktop) */}
+        <div className="flex items-center gap-1 ml-auto opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
+          {plan.type === 'travel' && !isDone && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onViewTracking?.(plan); }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 font-bold text-xs transition-colors border border-blue-200 dark:border-blue-800 mr-1"
+              title="Bắt đầu đi Tour"
+            >
+              <Map className="w-3.5 h-3.5" /> Đi Tour
+            </button>
+          )}
+          {!isDone && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onComplete(plan.id); }}
+              className="p-1.5 rounded-lg text-foreground/45 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
+              title="Đánh dấu hoàn thành"
+            >
+              <Check className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+            </button>
+          )}
           <button
-            onClick={(e) => { e.stopPropagation(); onViewTracking?.(plan); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 font-bold text-xs transition-colors border border-blue-200 mr-1"
-            title="Bắt đầu đi Tour"
+            onClick={(e) => { e.stopPropagation(); onEdit(plan); }}
+            className="p-1.5 rounded-lg text-foreground/45 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
+            title="Chỉnh sửa"
           >
-            <Map className="w-3.5 h-3.5" /> Đi Tour
+            <Pencil className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
           </button>
-        )}
-        {!isDone && (
           <button
-            onClick={(e) => { e.stopPropagation(); onComplete(plan.id); }}
-            className="p-1.5 rounded-lg text-foreground/30 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-colors"
-            title="Đánh dấu hoàn thành"
+            onClick={(e) => { e.stopPropagation(); onDelete(plan.id); }}
+            className="p-1.5 rounded-lg text-foreground/45 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
+            title="Xóa kế hoạch"
           >
-            <Check className="w-3.5 h-3.5" />
+            <Trash2 className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
           </button>
-        )}
-        <button
-          onClick={(e) => { e.stopPropagation(); onEdit(plan); }}
-          className="p-1.5 rounded-lg text-foreground/30 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors"
-          title="Chỉnh sửa"
-        >
-          <Pencil className="w-3.5 h-3.5" />
-        </button>
-        <button
-          onClick={(e) => { e.stopPropagation(); onDelete(plan.id); }}
-          className="p-1.5 rounded-lg text-foreground/30 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-colors"
-          title="Xóa kế hoạch"
-        >
-          <Trash2 className="w-3.5 h-3.5" />
-        </button>
+        </div>
       </div>
     </motion.div>
   );
@@ -659,6 +661,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
     lat: string;
     lon: string;
     note?: string;
+    alternatives?: string;
     isTimeEstimated?: boolean;
   }>({
     name: '',
@@ -1295,19 +1298,19 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
   return (
     <div className="min-h-screen">
       {/* ── HEADER ── */}
-      <div className="mb-8 flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+      <div className="mb-6 sm:mb-8 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-3 mb-1.5 sm:mb-2">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
               <Map className="w-5 h-5 text-blue-500" />
             </div>
-            <h1 className="text-2xl font-heading font-bold text-foreground">Kế Hoạch</h1>
+            <h1 className="text-xl sm:text-2xl font-heading font-bold text-foreground">Kế Hoạch</h1>
           </div>
-          <p className="text-sm text-foreground/50 ml-13">Lên kế hoạch thông minh theo ngân sách thực tế của bạn</p>
+          <p className="text-xs sm:text-sm text-foreground/50 ml-0 sm:ml-13">Lên kế hoạch thông minh theo ngân sách thực tế của bạn</p>
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-500 text-white px-5 py-3 rounded-xl text-sm font-bold shadow-lg shadow-blue-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all shrink-0"
+          className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-500 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold shadow-lg shadow-blue-500/20 hover:-translate-y-0.5 active:translate-y-0 transition-all shrink-0"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
           Tạo kế hoạch
@@ -1364,7 +1367,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-card w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-[var(--border)]"
+              className="relative bg-card w-full h-dvh sm:h-auto sm:max-h-[90dvh] sm:max-w-lg sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-[var(--border)] safe-area-top"
             >
               {/* Modal header */}
               <div className="p-5 border-b border-[var(--border)] flex items-center justify-between shrink-0">
@@ -1411,12 +1414,12 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                         {formData.type === 'travel' && (
                           <div>
                             <label className="block text-xs font-semibold text-foreground/60 mb-2 uppercase tracking-wider">Số ngày</label>
-                            <input type="number" min="1" value={formData.days} onChange={e => setFormData(f => ({ ...f, days: e.target.value }))} className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-sm" />
+                            <input type="number" inputMode="numeric" min="1" value={formData.days} onChange={e => setFormData(f => ({ ...f, days: e.target.value }))} className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-base sm:text-sm" />
                           </div>
                         )}
                         <div className={formData.type !== 'travel' ? 'col-span-2' : ''}>
                           <label className="block text-xs font-semibold text-foreground/60 mb-2 uppercase tracking-wider">Số người</label>
-                          <input type="number" min="1" value={formData.people} onChange={e => setFormData(f => ({ ...f, people: e.target.value }))} className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-sm" />
+                          <input type="number" inputMode="numeric" min="1" value={formData.people} onChange={e => setFormData(f => ({ ...f, people: e.target.value }))} className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-base sm:text-sm" />
                         </div>
                       </div>
                     </div>
@@ -1427,7 +1430,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                         value={formData.title}
                         onChange={e => setFormData(f => ({ ...f, title: e.target.value }))}
                         placeholder={formData.type === 'travel' ? 'VD: Hè 2025 ở Đà Nẵng' : formData.type === 'dining' ? 'VD: Nhậu cuối tuần với hội bạn' : 'VD: Mua MacBook Pro'}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-sm"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-base sm:text-sm"
                       />
                     </div>
 
@@ -1445,7 +1448,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                               setFormData(f => ({ ...f, fundingSourceType: 'asset', fundingAssetId: val, budget: '0' }));
                             }
                           }}
-                          className={cn("w-full px-4 py-3 rounded-xl border focus:outline-none text-sm transition-colors", fundingColorClass)}
+                          className={cn("w-full px-4 py-3 rounded-xl border focus:outline-none text-base sm:text-sm transition-colors", fundingColorClass)}
                         >
                           <option value="none">Trống (Không có nguồn tiền)</option>
                           <optgroup label="Khuyên dùng">
@@ -1475,7 +1478,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                         type="date"
                         value={formData.deadline}
                         onChange={e => setFormData(f => ({ ...f, deadline: e.target.value }))}
-                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-sm"
+                        className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-[var(--border)] focus:border-blue-400 focus:outline-none text-base sm:text-sm"
                       />
                     </div>
                   </>
@@ -1483,7 +1486,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
               </div>
 
               {/* Modal footer */}
-              <div className="p-5 border-t border-[var(--border)] flex gap-3 shrink-0">
+              <div className="p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-[var(--border)] flex gap-3 shrink-0">
                 {step === 1 && (
                   <>
                     <button
@@ -1524,13 +1527,13 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative bg-card w-full h-full sm:w-[98vw] sm:h-[96vh] sm:max-w-none sm:rounded-[2rem] shadow-2xl flex flex-col sm:flex-row overflow-hidden border border-[var(--border)]"
+              className="relative bg-card w-full h-dvh sm:w-[98vw] sm:h-[96dvh] sm:max-w-none sm:rounded-[2rem] shadow-2xl flex flex-col sm:flex-row overflow-hidden border border-[var(--border)] safe-area-top"
             >
               {/* CỘT TRÁI: QUẢN LÝ LỊCH TRÌNH */}
               <div className={cn("w-full sm:w-[45%] lg:w-[40%] flex flex-col h-full bg-white dark:bg-slate-950 relative z-10 border-r border-[var(--border)]", editMobileView === 'map' ? 'hidden sm:flex' : 'flex')}>
                 
                 {/* 1. Header Chips & Title */}
-                <div className="px-6 pt-8 pb-4 shrink-0">
+                <div className="px-5 sm:px-6 pt-5 sm:pt-8 pb-4 shrink-0">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex flex-col gap-2.5">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -1562,7 +1565,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                 </div>
 
                 {/* 2. Main Scrollable Content */}
-                <div className="flex-1 overflow-y-auto px-6 pb-6 hide-scrollbar relative">
+                <div className="flex-1 overflow-y-auto px-5 sm:px-6 pb-24 sm:pb-6 hide-scrollbar relative">
                   
                   {/* Day Tabs */}
                   <div className="flex gap-3 mb-6 overflow-x-auto hide-scrollbar pb-2 pt-1 -mx-2 px-2">
@@ -1686,7 +1689,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                 </div>
 
                 {/* 3. Sticky Bottom Bar */}
-                <div className="p-4 bg-white dark:bg-slate-950 border-t border-[var(--border)] shrink-0 flex items-center gap-2 z-20">
+                <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white dark:bg-slate-950 border-t border-[var(--border)] shrink-0 flex items-center gap-2 z-20">
                   <button onClick={() => setViewingPlan(null)} className="flex-1 min-w-0 h-[56px] rounded-full bg-slate-900 dark:bg-slate-800 text-white text-[13px] xl:text-[14px] font-bold hover:bg-black transition-colors flex items-center justify-center shadow-md px-2">
                     <span className="truncate">Đóng</span>
                   </button>
@@ -1725,7 +1728,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                 </div>
 
                 {/* Floating Search on Map */}
-                <div className="absolute top-6 left-6 right-20 z-20 max-w-sm">
+                <div className="absolute top-3 left-3 right-3 sm:top-6 sm:left-6 sm:right-auto sm:w-80 z-20">
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                       <Search className="h-4 w-4 text-slate-400" />
@@ -1736,7 +1739,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                       onChange={e => setSearchQuery(e.target.value)}
                       onFocus={() => setShowSearchDropdown(true)}
                       placeholder="Tìm địa điểm trên bản đồ..."
-                      className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/20 dark:border-slate-800/50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder:text-slate-500"
+                      className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-white/20 dark:border-slate-800/50 text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all placeholder:text-slate-500"
                     />
                     
                     {/* Search Results Dropdown */}
@@ -1823,16 +1826,17 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                   </div>
                 </div>
 
-                {/* Map Overlay Badges */}
-                <div className="absolute top-6 right-6 flex flex-col gap-2 items-end z-10">
-                  <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur shadow-lg rounded-full px-4 py-2 text-[11px] font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Điểm đến thịnh hành
+                {/* Map Overlay Badges (xếp dưới thanh tìm kiếm trên mobile để không đè nhau) */}
+                <div className="absolute top-18 left-3 right-3 sm:left-auto sm:top-6 sm:right-6 flex flex-row sm:flex-col justify-between sm:justify-start gap-2 items-center sm:items-end z-10 pointer-events-none">
+                  <div className="pointer-events-auto bg-white/90 dark:bg-slate-900/90 backdrop-blur shadow-lg rounded-full px-3.5 py-2 text-[11px] font-bold flex items-center gap-2 text-slate-800 dark:text-slate-100">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                    <span className="truncate">Điểm đến thịnh hành</span>
                   </div>
                   
                   {!showAIChat && (
                     <button
                       onClick={() => setShowAIChat(true)}
-                      className="mt-2 bg-[#8B5CF6] text-white rounded-full px-4 py-3 text-[13px] font-bold shadow-[0_8px_30px_rgb(139,92,246,0.4)] hover:bg-violet-600 hover:scale-105 transition-all flex items-center gap-2 animate-bounce hover:animate-none"
+                      className="pointer-events-auto sm:mt-2 bg-[#8B5CF6] text-white rounded-full px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-[13px] font-bold shadow-[0_8px_30px_rgb(139,92,246,0.4)] hover:bg-violet-600 hover:scale-105 transition-all flex items-center gap-1.5 sm:gap-2 shrink-0"
                     >
                       <Sparkles className="w-4 h-4" />
                       Trợ lý AI
@@ -2429,19 +2433,19 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
             className="fixed inset-0 z-[130] bg-white dark:bg-slate-950 overflow-y-auto print:bg-white"
           >
             {/* Action Bar (Hidden in Print) */}
-            <div className="sticky top-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-[var(--border)] p-4 flex items-center justify-between print:hidden">
-              <button onClick={() => setShowPreview(false)} className="flex items-center gap-2 px-4 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 font-bold text-sm transition-colors">
+            <div className="sticky top-0 z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-[var(--border)] p-4 safe-area-top flex items-center justify-between print:hidden">
+              <button onClick={() => setShowPreview(false)} className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 font-bold text-sm transition-colors">
                 <ChevronLeft className="w-5 h-5" /> Quay lại
               </button>
               <div className="flex items-center gap-3">
-                <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm shadow-md hover:bg-black transition-colors">
+                <button onClick={() => window.print()} className="flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm shadow-md hover:bg-black transition-colors">
                   <Printer className="w-4 h-4" /> Xuất / In
                 </button>
               </div>
             </div>
 
             {/* Preview Content (Tracking Mode) */}
-            <div className="w-full h-[calc(100vh-65px)] flex flex-col lg:flex-row print:block print:h-auto relative">
+            <div className="w-full h-[calc(100dvh-65px)] flex flex-col lg:flex-row print:block print:h-auto relative">
               
               {/* Left Column: Timeline */}
               <div className={cn(
@@ -2449,9 +2453,9 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                 previewMobileView === 'map' ? 'hidden lg:block' : 'block'
               )}>
                 {/* Header */}
-                <div className="mb-12">
+                <div className="mb-8 sm:mb-12">
                   <div className="text-center">
-                    <h1 className="text-4xl font-black font-heading mb-4 text-slate-900 dark:text-white print:text-black">{viewingPlan.title}</h1>
+                    <h1 className="text-2xl sm:text-4xl font-black font-heading mb-3 sm:mb-4 text-slate-900 dark:text-white print:text-black">{viewingPlan.title}</h1>
                     <div className="flex flex-wrap items-center justify-center gap-6 text-sm font-bold text-slate-500 dark:text-slate-400 print:text-gray-600 mb-6">
                       <div className="flex items-center gap-2"><MapPin className="w-4 h-4" /> {viewingPlan.metadata?.destination || 'N/A'}</div>
                       <div className="flex items-center gap-2"><CalendarDays className="w-4 h-4" /> {viewingPlan.metadata?.days} Ngày</div>
@@ -2513,7 +2517,7 @@ export default function TravelClient({ initialPlans, financialContext }: Props) 
                     const totalActDistStr = totalActDistToUse > 0 ? `${totalActDistToUse.toFixed(1)} km` : '---';
 
                     return (
-                      <div className="max-w-2xl mx-auto grid grid-cols-2 gap-4 mt-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-[var(--border)] print:border-gray-200">
+                      <div className="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-[var(--border)] print:border-gray-200">
                         {/* Left Column: Distance */}
                         <div className="space-y-3">
                           <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700/50 pb-2">

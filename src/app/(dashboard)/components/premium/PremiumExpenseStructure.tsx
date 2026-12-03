@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { motion } from 'framer-motion';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
@@ -85,12 +85,12 @@ export default function PremiumExpenseStructure({ data, totalExpense }: { data: 
       {data.length > 0 && (
         <div className="mt-4 space-y-2 max-h-[120px] overflow-y-auto pr-2 custom-scrollbar">
           {data.map((item, idx) => (
-            <div key={idx} className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
-                <span className="text-slate-600 dark:text-slate-300 truncate max-w-[100px]">{item.name}</span>
+            <div key={idx} className="flex items-center justify-between gap-2 text-sm">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: COLORS[idx % COLORS.length] }} />
+                <span className="text-slate-600 dark:text-slate-300 truncate">{item.name}</span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0">
                 <span className="font-medium text-slate-900 dark:text-white">{formatMoney(item.value)}</span>
                 <span className="text-xs text-slate-400 w-8 text-right">
                   {totalExpense > 0 ? Math.round((item.value / totalExpense) * 100) : 0}%

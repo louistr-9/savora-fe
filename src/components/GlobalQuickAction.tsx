@@ -30,7 +30,7 @@ export function GlobalQuickAction() {
               Thêm giao dịch
             </Link>
             <Link 
-              href="/plan"
+              href="/travel"
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium text-foreground hover:bg-slate-50 hover:text-deep-violet rounded-md transition-colors text-left group"
             >

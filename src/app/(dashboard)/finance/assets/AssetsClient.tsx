@@ -136,7 +136,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
     fetchMarketData();
   }, [initialAssets]);
   useEffect(() => {
-    const socket = io('http://localhost:5005'); // Connect to Backend
+    const socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5005'); // Connect to Backend
 
     socket.on('connect', () => {
       console.log('Connected to Market WebSocket');
@@ -200,6 +200,15 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
 
   const [editAsset, setEditAsset] = useState<AssetType | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  useEffect(() => {
+    if (showAddModal || editAsset) {
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = '';
+      };
+    }
+  }, [showAddModal, editAsset]);
   const [editForm, setEditForm] = useState({
     name: '',
     symbol: '',
@@ -493,14 +502,14 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
             <div className="w-28 h-28 shrink-0 relative">
               <AssetPieChart pieData={pieData} formatCurrency={formatCurrency} />
             </div>
-            <div className="flex-1 space-y-2">
+            <div className="flex-1 min-w-0 space-y-2">
               {pieData.map((item, index) => (
-                <div key={index} className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="text-foreground/70 truncate max-w-[80px]">{item.name}</span>
+                <div key={index} className="flex items-center justify-between gap-2 text-xs min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                    <span className="text-foreground/70 truncate min-w-0">{item.name}</span>
                   </div>
-                  <span className="font-semibold">
+                  <span className="font-semibold shrink-0">
                     {((item.value / totalValue) * 100) < 1 ? '<1%' : `${((item.value / totalValue) * 100).toFixed(0)}%`}
                   </span>
                 </div>
@@ -626,17 +635,17 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                           <p className="text-xs text-foreground/50">{config.label}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 shrink-0">
                         <button 
                           onClick={() => openEditModal(asset)}
-                          className="p-1.5 hover:bg-slate-100 text-foreground/30 hover:text-foreground dark:hover:bg-slate-800 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                          className="p-1.5 hover:bg-slate-100 text-foreground/40 hover:text-foreground dark:hover:bg-slate-800 rounded-lg transition-colors opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                           title="Chỉnh sửa tài sản"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                         </button>
                         <button 
                           onClick={() => handleDelete(asset.id)}
-                          className="p-1.5 hover:bg-rose-100 text-foreground/30 hover:text-rose-600 dark:hover:bg-rose-900/30 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                          className="p-1.5 hover:bg-rose-100 text-foreground/40 hover:text-rose-600 dark:hover:bg-rose-900/30 rounded-lg transition-colors opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                           title="Xóa tài sản"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -775,7 +784,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
       {/* Add Asset Modal */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4">
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setShowAddModal(false)}
@@ -783,15 +792,15 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative bg-card w-full max-w-md rounded-2xl shadow-xl overflow-hidden"
+              className="relative bg-card w-full max-w-md max-h-[88dvh] flex flex-col rounded-2xl shadow-xl overflow-hidden"
             >
-              <div className="flex justify-between items-center p-4 border-b border-[var(--border)]">
+              <div className="flex justify-between items-center p-4 border-b border-[var(--border)] shrink-0">
                 <h3 className="font-semibold">Thêm tài sản mới</h3>
                 <button onClick={() => setShowAddModal(false)} className="p-1 text-foreground/50 hover:text-foreground bg-slate-100 dark:bg-slate-800 rounded-full transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <form onSubmit={handleAddSubmit} className="p-5 space-y-4">
+              <form onSubmit={handleAddSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
                 
                 {step === 1 && (
                   <div className="space-y-4 animate-fade-in">
@@ -825,7 +834,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                           <>
                             <div>
                               <label className="block text-xs font-medium text-foreground/70 mb-1">Tên tài sản <span className="text-red-500">*</span></label>
-                              <input required value={addForm.name} onChange={e => setAddForm({...addForm, name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder={syncCashFlow ? 'VD: Tiền mặt trong ví, Số dư chính...' : 'VD: Quỹ dự phòng, Tiết kiệm riêng...'} />
+                              <input required value={addForm.name} onChange={e => setAddForm({...addForm, name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder={syncCashFlow ? 'VD: Tiền mặt trong ví, Số dư chính...' : 'VD: Quỹ dự phòng, Tiết kiệm riêng...'} />
                             </div>
 
                             {/* Sync Toggle */}
@@ -859,7 +868,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                               <>
                                 <div>
                                   <label className="block text-xs font-medium text-foreground/70 mb-1">Giá trị hiện tại</label>
-                                  <input disabled value={formatCurrency(cashBalance)} className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-[var(--border)] rounded-lg text-sm text-foreground/60 cursor-not-allowed" />
+                                  <input disabled value={formatCurrency(cashBalance)} className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800/50 border border-[var(--border)] rounded-lg text-base sm:text-sm text-foreground/60 cursor-not-allowed" />
                                 </div>
                                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-500/20">
                                   <p className="text-xs text-blue-700 dark:text-blue-300">
@@ -871,7 +880,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                               <>
                                 <div>
                                   <label className="block text-xs font-medium text-foreground/70 mb-1">Giá trị <span className="text-red-500">*</span></label>
-                                  <input required value={addForm.value} onChange={e => setAddForm({...addForm, value: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
+                                  <input type="text" inputMode="numeric" required value={addForm.value} onChange={e => setAddForm({...addForm, value: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
                                 </div>
                                 <div className="p-3 bg-amber-50 dark:bg-amber-900/20 rounded-xl border border-amber-100 dark:border-amber-500/20">
                                   <p className="text-xs text-amber-700 dark:text-amber-300">
@@ -884,10 +893,10 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                         ) : (
                           <>
                             {/* === DYNAMIC ASSETS (Stock, Crypto, Gold, Other) === */}
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div>
                                 <label className="block text-xs font-medium text-foreground/70 mb-1">Tên tài sản <span className="text-red-500">*</span></label>
-                                <input required value={addForm.name} onChange={e => setAddForm({...addForm, name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="VD: Căn hộ Vinhomes, Vàng SJC..." />
+                                <input required value={addForm.name} onChange={e => setAddForm({...addForm, name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="VD: Căn hộ Vinhomes, Vàng SJC..." />
                               </div>
                               {isDynamicAsset ? (
                                 <div>
@@ -897,7 +906,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                                     readOnly={addForm.type === 'gold'} 
                                     required={addForm.type !== 'gold'} 
                                     onChange={e => setAddForm({...addForm, symbol: e.target.value.toUpperCase()})} 
-                                    className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" 
+                                    className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" 
                                     placeholder={addForm.type === 'gold' ? 'SJC (tự động)' : 'VD: HPG, BTC...'} 
                                     list={addForm.type === 'stock' ? 'stock-symbols' : addForm.type === 'crypto' ? 'crypto-symbols' : undefined}
                                   />
@@ -931,22 +940,22 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                               ) : (
                                 <div>
                                   <label className="block text-xs font-medium text-foreground/70 mb-1">Giá trị hiện tại <span className="text-red-500">*</span></label>
-                                  <input required value={addForm.value} onChange={e => setAddForm({...addForm, value: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
+                                  <input type="text" inputMode="numeric" required value={addForm.value} onChange={e => setAddForm({...addForm, value: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
                                 </div>
                               )}
                             </div>
-                            <div className="grid grid-cols-2 gap-4 mt-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                               <div>
                                 <label className="block text-xs font-medium text-foreground/70 mb-1">
                                   Số lượng {isDynamicAsset && <span className="text-red-500">*</span>}
                                 </label>
                                 <div className="flex gap-2">
-                                  <input required={isDynamicAsset} value={addForm.quantity} onChange={e => setAddForm({...addForm, quantity: e.target.value})} type="number" step="0.0001" className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder={isDynamicAsset ? 'Nhập số lượng' : 'Tùy chọn'} />
+                                  <input required={isDynamicAsset} value={addForm.quantity} onChange={e => setAddForm({...addForm, quantity: e.target.value})} type="number" step="0.0001" className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder={isDynamicAsset ? 'Nhập số lượng' : 'Tùy chọn'} />
                                   {addForm.type === 'gold' && (
                                     <select 
                                       value={goldUnit} 
                                       onChange={(e) => setGoldUnit(e.target.value as any)}
-                                      className="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-[var(--border)] rounded-lg text-sm font-medium outline-none"
+                                      className="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-[var(--border)] rounded-lg text-base sm:text-sm font-medium outline-none"
                                     >
                                       <option value="lượng">Lượng</option>
                                       <option value="chỉ">Chỉ</option>
@@ -957,7 +966,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                               </div>
                               <div>
                                 <label className="block text-xs font-medium text-foreground/70 mb-1">Giá mua (Vốn / Giá gốc)</label>
-                                <input value={addForm.purchase_price} onChange={e => setAddForm({...addForm, purchase_price: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
+                                <input type="text" inputMode="numeric" value={addForm.purchase_price} onChange={e => setAddForm({...addForm, purchase_price: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
                               </div>
                             </div>
 
@@ -1033,15 +1042,15 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
 
                     <div>
                       <label className="block text-xs font-medium text-foreground/70 mb-1">Tên mục tiêu / hũ <span className="text-red-500">*</span></label>
-                      <input required value={addForm.name} onChange={e => setAddForm({...addForm, name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder={addForm.symbol === 'TERM' ? "VD: Sổ tiết kiệm Techcombank..." : "VD: Quỹ du lịch Phú Quốc..."} />
+                      <input required value={addForm.name} onChange={e => setAddForm({...addForm, name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder={addForm.symbol === 'TERM' ? "VD: Sổ tiết kiệm Techcombank..." : "VD: Quỹ du lịch Phú Quốc..."} />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-medium text-foreground/70 mb-1">
                           {addForm.symbol === 'TERM' ? 'Số tiền gửi (Gốc)' : 'Số dư ban đầu'}
                         </label>
-                        <input value={addForm.value} onChange={e => setAddForm({...addForm, value: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
+                        <input type="text" inputMode="numeric" value={addForm.value} onChange={e => setAddForm({...addForm, value: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
                       </div>
                       <div>
                         <label className="block text-xs font-medium text-foreground/70 mb-1">
@@ -1049,9 +1058,9 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                           <span className="text-foreground/40 font-normal">(Tuỳ chọn)</span>
                         </label>
                         {addForm.symbol === 'TERM' ? (
-                          <input value={addForm.quantity} onChange={e => setAddForm({...addForm, quantity: e.target.value})} type="number" step="0.1" className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="VD: 6.5" />
+                          <input value={addForm.quantity} onChange={e => setAddForm({...addForm, quantity: e.target.value})} type="number" step="0.1" className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="VD: 6.5" />
                         ) : (
-                          <input value={addForm.target_amount} onChange={e => setAddForm({...addForm, target_amount: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
+                          <input type="text" inputMode="numeric" value={addForm.target_amount} onChange={e => setAddForm({...addForm, target_amount: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
                         )}
                       </div>
                     </div>
@@ -1061,7 +1070,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                         {addForm.symbol === 'TERM' ? 'Ngày đáo hạn ' : 'Ngày dự kiến hoàn thành '}
                         <span className="text-foreground/40 font-normal">(Tuỳ chọn)</span>
                       </label>
-                      <input type="date" value={addForm.target_date} onChange={e => setAddForm({...addForm, target_date: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-foreground/80" />
+                      <input type="date" value={addForm.target_date} onChange={e => setAddForm({...addForm, target_date: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 text-foreground/80" />
                     </div>
 
                     <div className="pt-2">
@@ -1084,7 +1093,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
 
                     <div className="flex items-center justify-between p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl border border-indigo-100 dark:border-indigo-500/20">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-800/50 flex items-center justify-center">
+                        <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-800/50 flex items-center justify-center shrink-0">
                           <PiggyBank className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                         </div>
                         <div>
@@ -1111,12 +1120,12 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                       <div className="space-y-4 p-4 border border-[var(--border)] rounded-xl bg-slate-50 dark:bg-slate-800/30">
                         <div>
                           <label className="block text-xs font-medium text-foreground/70 mb-1">Số tiền mỗi kỳ <span className="text-red-500">*</span></label>
-                          <input required value={addForm.autoSaveAmount} onChange={e => setAddForm({...addForm, autoSaveAmount: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
+                          <input type="text" inputMode="numeric" required value={addForm.autoSaveAmount} onChange={e => setAddForm({...addForm, autoSaveAmount: formatMoneyInput(e.target.value)})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="0 đ" />
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
                             <label className="block text-xs font-medium text-foreground/70 mb-1">Chu kỳ</label>
-                            <select value={addForm.autoSaveFrequency} onChange={e => setAddForm({...addForm, autoSaveFrequency: e.target.value as 'daily'|'weekly'|'monthly'})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <select value={addForm.autoSaveFrequency} onChange={e => setAddForm({...addForm, autoSaveFrequency: e.target.value as 'daily'|'weekly'|'monthly'})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                               <option value="daily">Hàng ngày</option>
                               <option value="weekly">Hàng tuần</option>
                               <option value="monthly">Hàng tháng</option>
@@ -1127,7 +1136,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                               <label className="block text-xs font-medium text-foreground/70 mb-1">
                                 {addForm.autoSaveFrequency === 'weekly' ? 'Vào thứ' : 'Vào ngày'}
                               </label>
-                              <select value={addForm.autoSaveDay} onChange={e => setAddForm({...addForm, autoSaveDay: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                              <select value={addForm.autoSaveDay} onChange={e => setAddForm({...addForm, autoSaveDay: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                                 {addForm.autoSaveFrequency === 'weekly' ? (
                                   <>
                                     <option value="1">Thứ 2</option>
@@ -1162,7 +1171,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
           </div>
         )}
         {editAsset && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4">
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setEditAsset(null)}
@@ -1170,15 +1179,15 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative bg-card w-full max-w-md rounded-2xl shadow-xl overflow-hidden"
+              className="relative bg-card w-full max-w-md max-h-[88dvh] flex flex-col rounded-2xl shadow-xl overflow-hidden"
             >
-              <div className="flex justify-between items-center p-4 border-b border-[var(--border)]">
+              <div className="flex justify-between items-center p-4 border-b border-[var(--border)] shrink-0">
                 <h3 className="font-semibold">Chỉnh sửa tài sản</h3>
                 <button onClick={() => setEditAsset(null)} className="p-1 text-foreground/50 hover:text-foreground bg-slate-100 dark:bg-slate-800 rounded-full transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <form onSubmit={handleEditSubmit} className="p-5 space-y-4">
+              <form onSubmit={handleEditSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
                 <div>
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Tên tài sản</label>
                   <input
@@ -1186,7 +1195,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                     required
                     value={editForm.name}
                     onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500/50"
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/50"
                   />
                 </div>
                 {(editAsset.type === 'crypto' || editAsset.type === 'stock') && (
@@ -1197,7 +1206,7 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                       required
                       value={editForm.symbol}
                       onChange={(e) => setEditForm(prev => ({ ...prev, symbol: e.target.value.toUpperCase() }))}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500/50 uppercase"
+                      className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 uppercase"
                     />
                   </div>
                 )}
@@ -1206,10 +1215,11 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                     <label className="block text-xs font-medium text-foreground/70 mb-1">Giá trị hiện tại</label>
                     <input
                       type="text"
+                      inputMode="numeric"
                       required
                       value={editForm.value ? Number(editForm.value).toLocaleString('vi-VN') : ''}
                       onChange={(e) => setEditForm(prev => ({ ...prev, value: parseMoneyInput(e.target.value) }))}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500/50 font-heading"
+                      className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 font-heading"
                     />
                   </div>
                 ) : (
@@ -1217,10 +1227,11 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                     <label className="block text-xs font-medium text-foreground/70 mb-1">Số lượng</label>
                     <input
                       type="text"
+                      inputMode="numeric"
                       required
                       value={editForm.quantity}
                       onChange={(e) => setEditForm(prev => ({ ...prev, quantity: e.target.value.replace(/[^0-9.]/g, '') }))}
-                      className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500/50 font-heading"
+                      className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 font-heading"
                     />
                   </div>
                 )}
@@ -1228,10 +1239,11 @@ export default function AssetsClient({ initialAssets, cashBalance }: { initialAs
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Giá vốn (Purchase Price)</label>
                   <input
                     type="text"
+                    inputMode="numeric"
                     value={editForm.purchase_price ? Number(editForm.purchase_price).toLocaleString('vi-VN') : ''}
                     onChange={(e) => setEditForm(prev => ({ ...prev, purchase_price: parseMoneyInput(e.target.value) }))}
                     placeholder="Không bắt buộc"
-                    className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-indigo-500/50 font-heading"
+                    className="w-full bg-slate-50 dark:bg-slate-900 border border-[var(--border)] rounded-xl px-4 py-2.5 text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/50 font-heading"
                   />
                 </div>
                 <div className="pt-2">

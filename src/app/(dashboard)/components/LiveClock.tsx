@@ -27,11 +27,18 @@ export default function LiveClock() {
   }, [router]);
 
   return (
-    <div className="flex items-center gap-3 bg-slate-100/50 dark:bg-white/5 border border-slate-200/50 dark:border-white/5 rounded-2xl px-5 py-3 shadow-sm backdrop-blur-md">
-      <Clock className="w-4 h-4 text-foreground/30" />
-      <span className="text-xs font-bold text-foreground/60 whitespace-nowrap">
+    <div className="flex items-center gap-2 sm:gap-3 bg-slate-100/50 dark:bg-white/5 border border-slate-200/50 dark:border-white/5 rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 shadow-sm backdrop-blur-md max-w-full min-w-0">
+      <Clock className="w-4 h-4 text-foreground/30 shrink-0" />
+      <span className="text-xs font-bold text-foreground/60 truncate">
         {isMounted && currentTime ? (
-          `lúc ${currentTime.toLocaleTimeString('vi-VN', { hour12: false })} ${currentTime.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`
+          <>
+            <span className="sm:hidden">
+              {currentTime.toLocaleTimeString('vi-VN', { hour12: false })} · {currentTime.toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })}
+            </span>
+            <span className="hidden sm:inline">
+              {`lúc ${currentTime.toLocaleTimeString('vi-VN', { hour12: false })} ${currentTime.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`}
+            </span>
+          </>
         ) : 'Đang tải...'}
       </span>
     </div>

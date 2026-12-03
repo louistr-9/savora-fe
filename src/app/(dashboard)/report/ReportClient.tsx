@@ -11,7 +11,7 @@ import { useDialog } from '@/components/ui/DialogProvider';
 // Thay đổi mảng này để test EmptyState
 const Switch = ({ checked, onChange }: { checked: boolean; onChange: (c: boolean) => void }) => (
   <div
-    className={`w-12 h-7 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${
+    className={`w-12 h-7 shrink-0 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300 ${
       checked ? 'bg-emerald-teal' : 'bg-slate-300 dark:bg-slate-700'
     }`}
     onClick={() => onChange(!checked)}
@@ -169,27 +169,27 @@ export default function ReportClient({ initialExpenseData, initialMonthlyData }:
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 mt-4">
             {initialExpenseData.map(item => (
-              <div key={item.name} className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                <span className="text-sm text-foreground/70">{item.name} <span className="font-semibold">{formatCompactLocal(item.value)}</span></span>
+              <div key={item.name} className="flex items-center gap-2 min-w-0">
+                <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: item.color }}></div>
+                <span className="text-sm text-foreground/70 truncate">{item.name} <span className="font-semibold">{formatCompactLocal(item.value)}</span></span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Biểu đồ cột - Tổng quan Thu / Chi */}
-        <div className="bg-card border border-[var(--border)] rounded-[var(--radius-xl)] p-6 shadow-soft flex flex-col">
-          <div className="flex justify-between items-center mb-6">
+        <div className="bg-card border border-[var(--border)] rounded-[var(--radius-xl)] p-5 sm:p-6 shadow-soft flex flex-col">
+          <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
             <h3 className="text-lg font-heading font-semibold text-foreground">Tổng quan Thu / Chi</h3>
-            <div className="flex gap-4 text-sm">
+            <div className="flex gap-4 text-xs sm:text-sm">
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded bg-emerald-teal"></div>
+                <div className="w-3 h-3 rounded bg-emerald-teal shrink-0"></div>
                 <span className="text-foreground/70">Thu nhập</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded bg-deep-violet"></div>
+                <div className="w-3 h-3 rounded bg-deep-violet shrink-0"></div>
                 <span className="text-foreground/70">Chi tiêu</span>
               </div>
             </div>

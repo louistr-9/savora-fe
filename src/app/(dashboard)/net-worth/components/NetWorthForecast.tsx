@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceDot } from 'recharts';
 import { motion } from 'framer-motion';
@@ -36,14 +36,14 @@ export default function NetWorthForecast({ data, current }: { data: ForecastData
   return (
     <motion.div 
       initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-      className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-white/5 shadow-sm h-full flex flex-col"
+      className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-100 dark:border-white/5 shadow-sm h-full flex flex-col"
     >
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">Dự báo Net Worth</h2>
-          <Info className="w-4 h-4 text-slate-400" />
+          <Info className="w-4 h-4 text-slate-400 shrink-0" />
         </div>
-        <select className="text-sm font-medium text-slate-600 bg-slate-50 dark:bg-slate-800 border-none rounded-lg px-3 py-1.5 focus:ring-0 cursor-pointer outline-none">
+        <select className="text-base sm:text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border-none rounded-lg px-3 py-1.5 focus:ring-0 cursor-pointer outline-none">
           <option>12 tháng tới</option>
           <option>3 năm tới</option>
           <option>5 năm tới</option>
@@ -100,27 +100,27 @@ export default function NetWorthForecast({ data, current }: { data: ForecastData
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-slate-100 dark:border-white/5">
-        <div className="flex items-center justify-between p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl">
-          <div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 pt-4 border-t border-slate-100 dark:border-white/5">
+        <div className="flex items-center justify-between gap-2 p-3 bg-emerald-50 dark:bg-emerald-500/10 rounded-xl">
+          <div className="min-w-0">
             <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-1">Kịch bản tích cực</p>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">{formatMoney(lastData.optimistic)}</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{formatMoney(lastData.optimistic)}</p>
           </div>
-          <ArrowUpRight className="w-5 h-5 text-emerald-500" />
+          <ArrowUpRight className="w-5 h-5 text-emerald-500 shrink-0" />
         </div>
-        <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl">
-          <div>
+        <div className="flex items-center justify-between gap-2 p-3 bg-blue-50 dark:bg-blue-500/10 rounded-xl">
+          <div className="min-w-0">
             <p className="text-xs text-blue-600 dark:text-blue-400 font-semibold mb-1">Kịch bản trung bình</p>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">{formatMoney(lastData.neutral)}</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{formatMoney(lastData.neutral)}</p>
           </div>
-          <ArrowRight className="w-5 h-5 text-blue-500" />
+          <ArrowRight className="w-5 h-5 text-blue-500 shrink-0" />
         </div>
-        <div className="flex items-center justify-between p-3 bg-orange-50 dark:bg-orange-500/10 rounded-xl">
-          <div>
+        <div className="flex items-center justify-between gap-2 p-3 bg-orange-50 dark:bg-orange-500/10 rounded-xl">
+          <div className="min-w-0">
             <p className="text-xs text-orange-600 dark:text-orange-400 font-semibold mb-1">Kịch bản thận trọng</p>
-            <p className="text-sm font-bold text-slate-900 dark:text-white">{formatMoney(lastData.pessimistic)}</p>
+            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{formatMoney(lastData.pessimistic)}</p>
           </div>
-          <ArrowDownRight className="w-5 h-5 text-orange-500" />
+          <ArrowDownRight className="w-5 h-5 text-orange-500 shrink-0" />
         </div>
       </div>
     </motion.div>

@@ -172,7 +172,7 @@ function BatchTransactionPreview({
                         })
                       }
                       className={cn(
-                        'text-[10px] font-bold px-1.5 py-0.5 rounded-md border shrink-0 cursor-pointer transition-transform active:scale-95',
+                        'text-[11px] font-bold px-2 py-1 rounded-md border shrink-0 cursor-pointer transition-transform active:scale-95',
                         c.badge,
                       )}
                     >
@@ -181,8 +181,8 @@ function BatchTransactionPreview({
 
                     <div className="flex-1 min-w-0">
                       <p className="text-[12px] font-semibold text-foreground truncate">{t.title}</p>
-                      <div className="flex items-center gap-1.5 text-[10px] text-foreground/45">
-                        <span className="truncate">{t.category}</span>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-foreground/45">
+                        <span className="truncate max-w-[110px] sm:max-w-none">{t.category}</span>
                         <span>·</span>
                         <input
                           type="date"
@@ -193,7 +193,7 @@ function BatchTransactionPreview({
                               onUpdateItem(originalIndex, { date: e.target.value });
                             }
                           }}
-                          className="bg-transparent text-[10px] text-foreground/60 hover:text-emerald-teal focus:text-emerald-teal outline-none cursor-pointer"
+                          className="bg-transparent text-[11px] text-foreground/60 hover:text-emerald-teal focus:text-emerald-teal outline-none cursor-pointer"
                           title="Đổi ngày giao dịch này"
                         />
                       </div>
@@ -209,9 +209,9 @@ function BatchTransactionPreview({
                       disabled={disabled}
                       onClick={() => onRemoveItem(originalIndex)}
                       title="Bỏ khoản này"
-                      className="p-1 rounded-md text-foreground/30 hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
+                      className="p-1.5 rounded-lg text-foreground/40 hover:text-rose-500 hover:bg-rose-500/10 transition-colors shrink-0"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 );
@@ -267,11 +267,19 @@ export function AIChatbot() {
     }
   }, [messages, isPending]);
 
-  // Focus input when modal opens
+  // Focus input (trên màn lớn) & khóa cuộn nền khi mở modal
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => textareaRef.current?.focus(), 250);
+      document.body.style.overflow = 'hidden';
+      if (window.innerWidth >= 640) {
+        setTimeout(() => textareaRef.current?.focus(), 250);
+      }
+    } else {
+      document.body.style.overflow = 'unset';
     }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
   }, [isOpen]);
 
   // Welcome message on first open
@@ -454,7 +462,7 @@ export function AIChatbot() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-28 lg:bottom-6 right-4 lg:right-6 z-50 h-14 w-14 rounded-full bg-gradient-to-br from-emerald-teal to-deep-violet text-white shadow-lg shadow-emerald-teal/30 hover:scale-110 active:scale-95 transition-all flex items-center justify-center group"
+            className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 lg:right-6 z-30 h-13 w-13 sm:h-14 sm:w-14 rounded-full bg-gradient-to-br from-emerald-teal to-deep-violet text-white shadow-lg shadow-emerald-teal/30 hover:scale-110 active:scale-95 transition-all flex items-center justify-center group"
           >
             <Sparkles className="h-6 w-6 group-hover:rotate-12 transition-transform" />
             <span className="absolute inset-0 rounded-full bg-emerald-teal/20 animate-ping opacity-50" />
@@ -464,14 +472,14 @@ export function AIChatbot() {
 
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4">
+          <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="absolute inset-0 bg-black/40"
+              className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
             />
 
             {/* Chat Modal */}
@@ -480,7 +488,7 @@ export function AIChatbot() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 30, scale: 0.97 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full sm:max-w-xl bg-card border border-[var(--border)] rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl flex flex-col max-h-[88vh] sm:max-h-[80vh] overflow-hidden"
+              className="relative w-full sm:max-w-xl bg-card border-t sm:border border-[var(--border)] rounded-t-[1.75rem] sm:rounded-[2rem] shadow-2xl flex flex-col max-h-[86dvh] sm:max-h-[80dvh] overflow-hidden"
             >
               {/* Header */}
               <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-card/80 backdrop-blur-xl shrink-0">
@@ -565,7 +573,7 @@ export function AIChatbot() {
                         <motion.div
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          className="bg-card rounded-2xl border border-[var(--border)] shadow-sm overflow-hidden w-full min-w-[280px] sm:min-w-[360px]"
+                          className="bg-card rounded-2xl border border-[var(--border)] shadow-sm overflow-hidden w-full sm:min-w-[340px]"
                         >
                           <div className="p-4">
                             {msg.parseResult.type === 'transaction' ? (
@@ -771,7 +779,7 @@ export function AIChatbot() {
               )}
 
               {/* Multi-line Input Area */}
-              <div className="px-4 py-3 border-t border-[var(--border)] bg-card/80 backdrop-blur-xl shrink-0">
+              <div className="px-4 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] border-t border-[var(--border)] bg-card/90 backdrop-blur-xl shrink-0">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -790,9 +798,9 @@ export function AIChatbot() {
                         handleSend();
                       }
                     }}
-                    placeholder="Dán danh sách thu chi kèm ngày (Shift+Enter xuống dòng)..."
+                    placeholder="Dán danh sách thu chi kèm ngày..."
                     disabled={isPending}
-                    className="flex-1 resize-none max-h-[132px] bg-foreground/[0.04] border border-[var(--border)] rounded-xl px-4 py-2.5 text-sm leading-relaxed outline-none focus:border-emerald-teal/40 focus:ring-2 focus:ring-emerald-teal/10 transition-all placeholder:text-foreground/30 disabled:opacity-50"
+                    className="flex-1 resize-none max-h-[132px] bg-foreground/[0.04] border border-[var(--border)] rounded-xl px-3.5 py-2.5 text-base sm:text-sm leading-relaxed outline-none focus:border-emerald-teal/40 focus:ring-2 focus:ring-emerald-teal/10 transition-all placeholder:text-foreground/30 disabled:opacity-50"
                   />
                   <button
                     type="submit"

@@ -118,7 +118,7 @@ export function BottomNav({ displayName, avatarUrl, email, role }: { displayName
   }, [pathname]);
 
   return (
-    <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-[100] lg:hidden">
+    <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-40 lg:hidden">
       {/* Overlay for radial menu and profile menu */}
       <AnimatePresence>
         {(radialOpen || menuOpen) && (
@@ -164,11 +164,11 @@ export function BottomNav({ displayName, avatarUrl, email, role }: { displayName
                   {/* Radial Sub Items SVG Menu */}
                   <AnimatePresence>
                     {radialOpen && (
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mt-[-24px] z-50 pointer-events-none">
+                      <div className="absolute top-1/2 left-1/2 -translate-x-[46%] sm:-translate-x-1/2 -translate-y-1/2 mt-[-24px] scale-[0.92] sm:scale-100 z-50 pointer-events-none">
                         {/* Background Glow */}
                         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px] bg-orange-500/20 rounded-full blur-3xl pointer-events-none" />
                         
-                        <svg viewBox="-160 -160 320 320" className="w-[320px] h-[320px] drop-shadow-xl overflow-visible">
+                        <svg viewBox="-150 -150 300 300" className="w-[288px] h-[288px] drop-shadow-xl overflow-visible">
                           <defs>
                             <filter id="wedge-shadow" x="-20%" y="-20%" width="140%" height="140%">
                               <feDropShadow dx="0" dy="4" stdDeviation="4" floodOpacity="0.1" />
@@ -178,12 +178,12 @@ export function BottomNav({ displayName, avatarUrl, email, role }: { displayName
                           {item.subItems!.map((sub) => {
                             const SubIcon = sub.icon;
                             const isSubActive = pathname === sub.href;
-                            const wedgePath = describeWedge(0, 0, 45, 135, sub.startAngle, sub.endAngle);
+                            const wedgePath = describeWedge(0, 0, 42, 124, sub.startAngle, sub.endAngle);
                             
                             // Center of the slice for text/icon
                             const centerAngle = (sub.startAngle + sub.endAngle) / 2;
-                            const cx = polarToCartesian(0, 0, 90, centerAngle).x;
-                            const cy = polarToCartesian(0, 0, 90, centerAngle).y;
+                            const cx = polarToCartesian(0, 0, 84, centerAngle).x;
+                            const cy = polarToCartesian(0, 0, 84, centerAngle).y;
 
                             return (
                               <motion.g
@@ -300,16 +300,37 @@ export function BottomNav({ displayName, avatarUrl, email, role }: { displayName
                             <MiniSwitch checked={notifications} onChange={() => setNotifications(p => !p)} />
                           </div>
 
-                          <div className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 transition-colors">
-                            <div className="flex items-center gap-3">
+                          <div className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div className="flex items-center gap-3 shrink-0">
                               <div className="w-8 h-8 rounded-full bg-orange-500/10 flex items-center justify-center">
                                 <Palette className="w-4 h-4 text-orange-500" strokeWidth={1.5} />
                               </div>
-                              <div>
-                                <p className="text-sm font-medium text-foreground">Giao diện</p>
-                              </div>
+                              <p className="text-sm font-medium text-foreground">Giao diện</p>
                             </div>
-                            <ThemeDropdown theme={theme} setTheme={setTheme} />
+                            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-[var(--border)]">
+                              {[
+                                { id: 'light', label: 'Sáng' },
+                                { id: 'dark', label: 'Tối' },
+                                { id: 'warm', label: 'Ấm' },
+                              ].map((opt) => (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setTheme(opt.id);
+                                  }}
+                                  className={cn(
+                                    'px-2 py-1 rounded-md text-[11px] font-semibold transition-all',
+                                    theme === opt.id
+                                      ? 'bg-card text-emerald-teal shadow-sm'
+                                      : 'text-foreground/60 hover:text-foreground',
+                                  )}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">

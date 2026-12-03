@@ -22,7 +22,7 @@ export default async function DashboardLayout({
   return (
     <>
       <Sidebar displayName={displayName} avatarUrl={avatarUrl} email={email} role={role} />
-      <main className="pl-0 lg:pl-64 min-h-screen pb-24 lg:pb-0">
+      <main className="pl-0 lg:pl-64 min-h-dvh pb-28 lg:pb-0 safe-area-top overflow-x-clip">
         <div className="mx-auto max-w-7xl p-4 sm:p-8">
           {children}
         </div>

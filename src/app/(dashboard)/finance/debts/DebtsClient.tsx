@@ -309,12 +309,12 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
       {/* Main Content Area */}
       <div className="bg-card border border-[var(--border)] rounded-2xl p-4 md:p-6 shadow-sm">
         {/* Tabs & Filters */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-          <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+        <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 md:gap-4 mb-6">
+          <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl overflow-x-auto hide-scrollbar">
             <button
               onClick={() => setActiveTab('all')}
               className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                "flex-1 sm:flex-none whitespace-nowrap shrink-0 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                 activeTab === 'all' ? "bg-white dark:bg-slate-700 text-foreground shadow-sm" : "text-foreground/60 hover:text-foreground"
               )}
             >
@@ -323,7 +323,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
             <button
               onClick={() => setActiveTab('lent')}
               className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                "flex-1 sm:flex-none whitespace-nowrap shrink-0 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                 activeTab === 'lent' ? "bg-white dark:bg-slate-700 text-indigo-600 shadow-sm" : "text-foreground/60 hover:text-foreground"
               )}
             >
@@ -332,7 +332,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
             <button
               onClick={() => setActiveTab('borrowed')}
               className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                "flex-1 sm:flex-none whitespace-nowrap shrink-0 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all",
                 activeTab === 'borrowed' ? "bg-white dark:bg-slate-700 text-rose-600 shadow-sm" : "text-foreground/60 hover:text-foreground"
               )}
             >
@@ -340,7 +340,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
             </button>
           </div>
 
-          <div className="flex w-full md:w-auto gap-2">
+          <div className="flex flex-col sm:flex-row w-full md:w-auto gap-2">
             <div className="relative flex-1 md:w-64">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/40" />
               <input 
@@ -348,13 +348,13 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
                 placeholder={activeTab === 'lent' ? "Tìm kiếm người vay..." : "Tìm kiếm chủ nợ..."}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 dark:bg-slate-800/50 border border-[var(--border)] rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                className="w-full pl-9 pr-4 py-2 text-base sm:text-sm bg-slate-50 dark:bg-slate-800/50 border border-[var(--border)] rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800/50 border border-[var(--border)] rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="px-3 py-2 text-base sm:text-sm bg-slate-50 dark:bg-slate-800/50 border border-[var(--border)] rounded-xl outline-none focus:ring-2 focus:ring-indigo-500/20"
             >
               <option value="all">Tất cả trạng thái</option>
               <option value="active">Đang hoạt động</option>
@@ -521,7 +521,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
       {/* Add Debt Modal */}
       <AnimatePresence>
         {showAddModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4">
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => { setShowAddModal(false); setEditingId(null); }}
@@ -529,10 +529,10 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
             />
             <motion.div 
               initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }}
-              className="relative w-full max-w-lg bg-card rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]"
+              className="relative w-full max-w-lg bg-card rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[88dvh]"
             >
               <div className="flex items-center justify-between p-4 md:p-6 border-b border-[var(--border)] shrink-0">
-                <h3 className="text-xl font-heading font-bold text-foreground">
+                <h3 className="text-lg sm:text-xl font-heading font-bold text-foreground">
                   {editingId ? 'Cập nhật khoản nợ' : 'Thêm khoản mới'}
                 </h3>
                 <button 
@@ -542,7 +542,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <form onSubmit={handleAddSubmit} className="p-5 overflow-y-auto space-y-4">
+              <form onSubmit={handleAddSubmit} className="p-4 sm:p-5 overflow-y-auto space-y-4">
                 <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-2">
                   <button type="button" onClick={() => setAddForm(prev => ({...prev, type: 'lent'}))} className={cn("flex-1 py-2 text-sm font-medium rounded-lg transition-all", addForm.type === 'lent' ? "bg-white dark:bg-slate-700 shadow text-indigo-600" : "text-foreground/60")}>Cho vay</button>
                   <button type="button" onClick={() => setAddForm(prev => ({...prev, type: 'borrowed'}))} className={cn("flex-1 py-2 text-sm font-medium rounded-lg transition-all", addForm.type === 'borrowed' ? "bg-white dark:bg-slate-700 shadow text-rose-600" : "text-foreground/60")}>Tôi nợ</button>
@@ -550,25 +550,25 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
 
                 <div>
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Người {addForm.type === 'lent' ? 'vay' : 'cho vay'} <span className="text-red-500">*</span></label>
-                  <input required value={addForm.contact_name} onChange={e => setAddForm({...addForm, contact_name: e.target.value})} className="w-full px-3 py-2 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="Ví dụ: Nam" />
+                  <input required value={addForm.contact_name} onChange={e => setAddForm({...addForm, contact_name: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="Ví dụ: Nam" />
                 </div>
                 
                 <div>
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Số tiền <span className="text-red-500">*</span></label>
                   <div className="relative">
-                    <input required value={addForm.amount} onChange={e => setAddForm({...addForm, amount: formatMoneyInput(e.target.value)})} type="text" inputMode="numeric" className="w-full px-3 py-2 pr-8 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="2.000.000" />
+                    <input required value={addForm.amount} onChange={e => setAddForm({...addForm, amount: formatMoneyInput(e.target.value)})} type="text" inputMode="numeric" className="w-full px-3 py-2.5 pr-8 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="2.000.000" />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 font-medium">đ</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-foreground/70 mb-1">Ngày <span className="text-red-500">*</span></label>
-                    <input required type="date" value={addForm.date} onChange={e => setAddForm({...addForm, date: e.target.value})} className="w-full px-3 py-2 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                    <input required type="date" value={addForm.date} onChange={e => setAddForm({...addForm, date: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-foreground/70 mb-1">Hạn trả</label>
-                    <input type="date" value={addForm.due_date} onChange={e => setAddForm({...addForm, due_date: e.target.value})} className="w-full px-3 py-2 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                    <input type="date" value={addForm.due_date} onChange={e => setAddForm({...addForm, due_date: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
                   </div>
                 </div>
 
@@ -585,7 +585,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
 
                 <div>
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Ghi chú</label>
-                  <input value={addForm.notes} onChange={e => setAddForm({...addForm, notes: e.target.value})} className="w-full px-3 py-2 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="Mục đích..." />
+                  <input value={addForm.notes} onChange={e => setAddForm({...addForm, notes: e.target.value})} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="Mục đích..." />
                 </div>
 
                 <div className="flex gap-3 pt-2">
@@ -605,7 +605,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
       {/* Record Payment Modal */}
       <AnimatePresence>
         {showPaymentModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4">
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setShowPaymentModal(null)}
@@ -613,15 +613,15 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative bg-card w-full max-w-sm rounded-2xl shadow-xl overflow-hidden"
+              className="relative bg-card w-full max-w-sm rounded-2xl shadow-xl overflow-hidden max-h-[88dvh] flex flex-col"
             >
-              <div className="flex justify-between items-center p-4 border-b border-[var(--border)]">
+              <div className="flex justify-between items-center p-4 border-b border-[var(--border)] shrink-0">
                 <h3 className="font-semibold">Ghi nhận thanh toán</h3>
-                <button onClick={() => setShowPaymentModal(null)} className="p-1 text-foreground/50 hover:text-foreground bg-slate-100 dark:bg-slate-800 rounded-full transition-colors">
+                <button onClick={() => setShowPaymentModal(null)} className="p-1.5 text-foreground/50 hover:text-foreground bg-slate-100 dark:bg-slate-800 rounded-full transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <form onSubmit={handlePaymentSubmit} className="p-5 space-y-4">
+              <form onSubmit={handlePaymentSubmit} className="p-4 sm:p-5 overflow-y-auto space-y-4">
                 <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-[var(--border)]">
                    <p className="text-xs text-foreground/60 mb-1">{showPaymentModal.type === 'lent' ? 'Nhận tiền từ' : 'Trả tiền cho'}</p>
                    <p className="font-semibold text-foreground">{showPaymentModal.contact_name}</p>
@@ -634,17 +634,17 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
                 <div>
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Số tiền thanh toán <span className="text-red-500">*</span></label>
                   <div className="relative">
-                    <input required autoFocus value={paymentAmount} onChange={e => setPaymentAmount(formatMoneyInput(e.target.value))} type="text" inputMode="numeric" className="w-full px-3 py-2 pr-8 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="Nhập số tiền..." />
+                    <input required value={paymentAmount} onChange={e => setPaymentAmount(formatMoneyInput(e.target.value))} type="text" inputMode="numeric" className="w-full px-3 py-2.5 pr-8 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" placeholder="Nhập số tiền..." />
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 font-medium">đ</span>
                   </div>
                   <div className="flex gap-2 mt-2">
-                     <button type="button" onClick={() => setPaymentAmount(formatMoneyInput((showPaymentModal.amount - showPaymentModal.paid_amount).toString()))} className="text-[10px] px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-foreground/70 hover:bg-slate-200 transition-colors">Thanh toán toàn bộ</button>
+                     <button type="button" onClick={() => setPaymentAmount(formatMoneyInput((showPaymentModal.amount - showPaymentModal.paid_amount).toString()))} className="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-foreground/70 hover:bg-slate-200 transition-colors">Thanh toán toàn bộ</button>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-foreground/70 mb-1">Ngày thanh toán <span className="text-red-500">*</span></label>
-                  <input required type="date" value={paymentDate} onChange={e => setPaymentDate(e.target.value)} className="w-full px-3 py-2 bg-background border border-[var(--border)] rounded-lg text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
+                  <input required type="date" value={paymentDate} onChange={e => setPaymentDate(e.target.value)} className="w-full px-3 py-2.5 bg-background border border-[var(--border)] rounded-lg text-base sm:text-sm outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500" />
                 </div>
 
                 <div className="pt-2">
@@ -660,7 +660,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
       {/* History Modal */}
       <AnimatePresence>
         {showHistoryModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4">
             <motion.div 
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               onClick={() => setShowHistoryModal(false)}
@@ -668,7 +668,7 @@ export default function DebtsClient({ initialDebts }: DebtsClientProps) {
             />
             <motion.div 
               initial={{ opacity: 0, scale: 0.95, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="relative bg-card w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[85vh]"
+              className="relative bg-card w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[85dvh]"
             >
               <div className="flex justify-between items-center p-4 md:p-6 border-b border-[var(--border)] shrink-0">
                 <h3 className="text-xl font-heading font-bold text-foreground flex items-center gap-2">

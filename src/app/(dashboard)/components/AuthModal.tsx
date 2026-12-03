@@ -13,16 +13,21 @@ export default function AuthModal({ isOpen, onClose, message = "Bạn cần đă
   useEffect(() => {
     if (isOpen) {
       setShow(true);
+      document.body.style.overflow = 'hidden';
     } else {
+      document.body.style.overflow = 'unset';
       const timer = setTimeout(() => setShow(false), 300);
       return () => clearTimeout(timer);
     }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
   }, [isOpen]);
 
   if (!isOpen && !show) return null;
 
   return (
-    <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
+    <div className={`fixed inset-0 z-[120] flex items-center justify-center p-4 transition-all duration-300 ${isOpen ? 'opacity-100' : 'opacity-0'}`}>
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/40 backdrop-blur-sm"
